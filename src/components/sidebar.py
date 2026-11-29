@@ -15,6 +15,8 @@ def render_sidebar(current_page: str, df_holdings=None, df_orders=None, df_perf=
     with st.sidebar:
         if current_page == "visao_geral":
             _render_sidebar_visao_geral(df_holdings, df_orders, df_receitas, df_despesas, df_dividendos)
+        elif current_page == "mural_financeiro":
+            _render_sidebar_mural_financeiro(df_receitas, df_despesas)
         elif current_page == "desempenho":
             _render_sidebar_desempenho(df_perf)
         elif current_page == "extratos":
@@ -148,6 +150,204 @@ def _render_sidebar_visao_geral(df_holdings, df_orders, df_receitas, df_despesas
             st.toast("🚀 Sincronização iniciada em segundo plano!", icon="🔄")
             st.rerun()
 
+
+
+def _render_sidebar_mural_financeiro(df_receitas, df_despesas):
+    """Renderiza a barra lateral completa e organizada do Mural Financeiro da Casa."""
+    from src.services.monthly_ledger import (
+        format_month_label,
+        get_available_months,
+        get_month_filter_options,
+    )
+
+    st.header("🏠 Mural Financeiro")
+    st.caption("Acompanhamento mensal da saúde financeira da casa.")
+
+    if st.button("📘 Dossiê do Ano", use_container_width=True, type="primary", key="mural_btn_dossie_anual"):
+        st.session_state["mural_open_annual_dossier"] = True
+
+    st.markdown("---")
+
+    incluir_proventos = st.session_state.get("mural_incluir_proventos", False)
+    meses_disponiveis = get_available_months(
+        df_receitas,
+        df_despesas,
+        incluir_proventos=incluir_proventos,
+    )
+
+    if meses_disponiveis:
+        mes_atual_calendario = pd.Timestamp.now().strftime("%m/%Y")
+        default_mes = mes_atual_calendario if mes_atual_calendario in meses_disponiveis else meses_disponiveis[0]
+        saved_mes = st.session_state.get("mural_mes_ano", default_mes)
+        if saved_mes not in meses_disponiveis:
+            saved_mes = default_mes
+
+        idx_sel = meses_disponiveis.index(saved_mes)
+        mes_sel = st.selectbox(
+            "🗓️ Mês de Referência:",
+            options=meses_disponiveis,
+            index=idx_sel,
+            format_func=format_month_label,
+            help="Selecione o mês que deseja visualizar no mural.",
+            key="mural_select_mes_ano",
+        )
+        st.session_state["mural_mes_ano"] = mes_sel
+    else:
+        st.info("Nenhum mês disponível nos lançamentos.")
+        st.session_state["mural_mes_ano"] = ""
+        mes_sel = ""
+
+    # 1. Realizado vs. Previsto
+    escopo_opcoes = [
+        "Mês completo (Realizado + Previsto)",
+        "Somente Realizados (já pago/recebido)",
+    ]
+    escopo_sel = st.selectbox(
+        "⏱️ Escopo dos Lançamentos:",
+        options=escopo_opcoes,
+        index=0,
+        help="Alterne entre o mês inteiro (incluindo agendados/parcelas) ou apenas o que já caiu/saiu.",
+        key="mural_select_escopo",
+    )
+    st.session_state["mural_somente_realizados"] = escopo_sel.startswith("Somente Realizados")
+
+    # 2. Busca rápida e Tipo
+    busca_txt = st.text_input(
+        "🔍 Buscar Lançamento:",
+        value=st.session_state.get("mural_busca", ""),
+        placeholder="Ex: Mercado, Aluguel, Salário...",
+        key="mural_input_busca",
+    )
+    st.session_state["mural_busca"] = busca_txt
+
+    tipo_sel = st.selectbox(
+        "🔄 Tipo:",
+        options=["Todos", "Somente Receitas", "Somente Despesas"],
+        index=0,
+        key="mural_select_tipo",
+    )
+    st.session_state["mural_tipo_filtro"] = tipo_sel
+
+    # 3. Filtros Avançados (Categoria, Conta, Essencialidade, Fixo/Variável)
+    filter_opts = (
+        get_month_filter_options(df_receitas, df_despesas, mes_sel, incluir_proventos=incluir_proventos)
+        if mes_sel
+        else {"categorias": [], "contas": []}
+    )
+    with st.expander("🎛️ Categoria, Conta & Natureza", expanded=False):
+        cats_sel = st.multiselect(
+            "🏷️ Categorias:",
+            options=filter_opts["categorias"],
+            default=[],
+            placeholder="Todas as categorias",
+            key=f"mural_multiselect_cats_{mes_sel}",
+        )
+        st.session_state["mural_categorias_filtro"] = cats_sel
+
+        contas_sel = st.multiselect(
+            "💳 Conta / Cartão:",
+            options=filter_opts["contas"],
+            default=[],
+            placeholder="Todas as contas",
+            key=f"mural_multiselect_contas_{mes_sel}",
+        )
+        st.session_state["mural_contas_filtro"] = contas_sel
+
+        ess_sel = st.selectbox(
+            "🎯 Essencialidade (Despesas):",
+            options=["Todos", "Apenas Essenciais", "Apenas Não Essenciais"],
+            index=0,
+            key="mural_select_essencial",
+        )
+        st.session_state["mural_essencial_filtro"] = ess_sel
+
+        fixo_sel = st.selectbox(
+            "⚙️ Natureza (Despesas):",
+            options=["Todos", "Apenas Fixos", "Apenas Variáveis"],
+            index=0,
+            key="mural_select_fixo",
+        )
+        st.session_state["mural_fixo_filtro"] = fixo_sel
+
+    # 4. Saldo Inicial & Meta do Casal
+    with st.expander("💰 Saldo Inicial & Meta do Casal", expanded=False):
+        saldo_modo = st.selectbox(
+            "🏦 Saldo Inicial do Mês:",
+            options=[
+                "Zerar no início do mês (R$ 0,00)",
+                "Trazer saldo do mês anterior (Auto)",
+                "Informar valor manual",
+            ],
+            index=0,
+            help="Define de quanto parte a coluna Saldo na primeira linha do mês.",
+            key="mural_select_saldo_modo",
+        )
+        st.session_state["mural_saldo_inicial_modo"] = saldo_modo
+
+        if saldo_modo == "Informar valor manual":
+            saldo_manual = st.number_input(
+                "Valor inicial (R$):",
+                value=float(st.session_state.get("mural_saldo_inicial_manual", 0.0)),
+                step=100.0,
+                format="%.2f",
+                key="mural_input_saldo_manual",
+            )
+            st.session_state["mural_saldo_inicial_manual"] = saldo_manual
+
+        st.markdown("---")
+        meta_modo = st.selectbox(
+            "🎯 Meta / Teto Mensal:",
+            options=[
+                "Desativada",
+                "Meta de Poupança (% da renda)",
+                "Teto Mensal de Gastos (R$)",
+            ],
+            index=0,
+            help="Exibe uma barra de progresso acima da tabela para acompanhar o limite do mês.",
+            key="mural_select_meta_modo",
+        )
+        st.session_state["mural_meta_modo"] = meta_modo
+
+        if meta_modo == "Meta de Poupança (% da renda)":
+            meta_pct = st.slider(
+                "Poupar pelo menos (%):",
+                min_value=5,
+                max_value=70,
+                value=int(st.session_state.get("mural_meta_poupanca_pct", 20)),
+                step=5,
+                key="mural_slider_meta_pct",
+            )
+            st.session_state["mural_meta_poupanca_pct"] = meta_pct
+        elif meta_modo == "Teto Mensal de Gastos (R$)":
+            teto_val = st.number_input(
+                "Teto de Gastos (R$):",
+                min_value=0.0,
+                value=float(st.session_state.get("mural_teto_gastos", 5000.0)),
+                step=250.0,
+                format="%.2f",
+                key="mural_input_teto_gastos",
+            )
+            st.session_state["mural_teto_gastos"] = teto_val
+
+    st.markdown("---")
+
+    modo_privacidade = st.toggle(
+        "👁️ Modo Privacidade",
+        value=st.session_state.get("mural_modo_privacidade", False),
+        help="Oculte os valores em R$ da tabela e dos cartões.",
+        key="mural_toggle_privacidade",
+    )
+    st.session_state["mural_modo_privacidade"] = modo_privacidade
+
+    incluir_prov_novo = st.toggle(
+        "📈 Incluir Proventos / Dividendos",
+        value=incluir_proventos,
+        help="Inclui dividendos, rendimentos de FIIs e juros como entradas do mês.",
+        key="mural_toggle_proventos",
+    )
+    if incluir_prov_novo != incluir_proventos:
+        st.session_state["mural_incluir_proventos"] = incluir_prov_novo
+        st.rerun()
 
 
 def _render_sidebar_desempenho(df_perf):

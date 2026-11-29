@@ -1,4 +1,5 @@
 from .visao_geral import render_tab_visao_geral
+from .mural_financeiro import render_tab_mural_financeiro
 from .desempenho import render_tab_desempenho
 from .extratos import render_tab_extratos
 from .fundamentalista import render_tab_fundamentalista
@@ -10,6 +11,7 @@ from .cartao_credito import render_tab_cartao_credito
 
 __all__ = [
     "render_tab_visao_geral",
+    "render_tab_mural_financeiro",
     "render_tab_desempenho",
     "render_tab_extratos",
     "render_tab_cartao_credito",

@@ -42,6 +42,16 @@ from .portfolio_health import (
     generate_portfolio_health_diagnosis,
     calculate_portfolio_rebalancing,
 )
+from .monthly_ledger import (
+    build_annual_dossier,
+    build_monthly_ledger,
+    compute_previous_month_comparison,
+    format_month_label,
+    get_available_months,
+    get_available_years,
+    get_month_filter_options,
+    get_previous_month,
+)
 from .pluggy_service import PluggyService
 
 __all__ = [
@@ -84,6 +94,14 @@ __all__ = [
     "calculate_portfolio_health_indicators",
     "generate_portfolio_health_diagnosis",
     "calculate_portfolio_rebalancing",
+    "build_annual_dossier",
+    "build_monthly_ledger",
+    "compute_previous_month_comparison",
+    "format_month_label",
+    "get_available_months",
+    "get_available_years",
+    "get_month_filter_options",
+    "get_previous_month",
     "PluggyService",
 ]
 

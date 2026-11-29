@@ -95,12 +95,14 @@ paulo-investimentos-pessoais/
 │   ├── services/               # Regras de negócio, integrações e cálculo
 │   │   ├── data_loader.py      # Carga e sanitização Google Sheets / SQLite
 │   │   ├── analytics.py        # Motor de cálculos TWR, cotações e benchmarks
+│   │   ├── monthly_ledger.py   # Consolidação mensal de entradas, saídas e saldo acumulado
 │   │   ├── ai_allocator.py     # Consultoria e otimização de carteira via Gemini
 │   │   ├── deduplication.py    # Gerador de hash SHA-256 e detector inteligente de duplicidades
 │   │   ├── ingestion_parser.py # Parsers de extratos OFX, CSV e OCR multimodal
 │   │   └── pluggy_service.py   # Conector com Open Finance (Pluggy API)
 │   ├── tabs/                   # Telas / Abas modulares do painel
 │   │   ├── visao_geral.py      # Visão geral patrimonial, orçamentos e fluxo
+│   │   ├── mural_financeiro.py # Mural mensal da casa (entradas, saídas, categoria e saldo linha a linha)
 │   │   ├── desempenho.py       # Desempenho histórico e benchmarks
 │   │   ├── extratos.py         # Extratos analíticos com filtros
 │   │   ├── fundamentalista.py  # Análise de ações, FIIs e demonstrativos

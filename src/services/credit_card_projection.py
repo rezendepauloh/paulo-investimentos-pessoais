@@ -96,10 +96,9 @@ def calculate_credit_card_projections(
     for _, row in df_cc.iterrows():
         desc = str(row.get("nome", ""))
         cur_p, tot_p, nome_base = extract_installment_info(desc)
-        try:
-            dt_val = pd.to_datetime(row.get("gasto_em"))
-        except Exception:
-            dt_val = pd.Timestamp.now()
+        dt_val = pd.to_datetime(row.get("gasto_em"), errors="coerce")
+        if pd.isna(dt_val):
+            continue
 
         # Condição de inclusão:
         # 1. Parcelamento tradicional (tot_p > 1)
@@ -140,6 +139,8 @@ def calculate_credit_card_projections(
         tot_p = int(last_row["tot_p"])
         faltam = max(0, tot_p - cur_p)
         dt_ultima = last_row["dt"]
+        if pd.isna(dt_ultima):
+            continue
         val_parc = float(last_row["valor_parcela"])
 
         # Data estimada de término

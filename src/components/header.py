@@ -6,6 +6,7 @@ logger = get_logger("components", "header")
 
 PAGES_CONFIG = [
     {"id": "visao_geral", "label": "📊 Visão Geral e Orçamento"},
+    {"id": "mural_financeiro", "label": "🏠 Mural Financeiro da Casa"},
     {"id": "desempenho", "label": "📈 Desempenho e Benchmarks"},
     {"id": "extratos", "label": "📑 Extratos e Lançamentos"},
     {"id": "cartao_credito", "label": "💳 Cartão & Parcelas"},
@@ -18,6 +19,7 @@ PAGES_CONFIG = [
 
 PAGE_TO_SLUG = {
     "visao_geral": "visao_geral",
+    "mural_financeiro": "mural_financeiro",
     "desempenho": "desempenho",
     "extratos": "extratos",
     "cartao_credito": "cartao_credito",
@@ -32,6 +34,10 @@ PAGE_HEADER_INFO = {
     "visao_geral": {
         "title": "📊 Visão Geral do Patrimônio & Orçamento",
         "subtitle": "Consolidação automática de investimentos, patrimônio líquido, distribuição de ativos e fluxo de caixa mensal."
+    },
+    "mural_financeiro": {
+        "title": "🏠 Mural Financeiro da Casa",
+        "subtitle": "Acompanhamento mensal objetivo de entradas, saídas, categorias e saldo acumulado linha a linha."
     },
     "desempenho": {
         "title": "📈 Desempenho Histórico & Benchmarks",

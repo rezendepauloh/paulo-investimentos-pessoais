@@ -5,6 +5,7 @@ Testes unitários para o módulo de Projeção de Parcelas de Cartão de Crédit
 """
 import unittest
 import pandas as pd
+import tests.test_helpers  # noqa: F401
 from src.services.credit_card_projection import (
     extract_installment_info,
     calculate_credit_card_projections,
@@ -104,6 +105,38 @@ class TestCreditCardProjection(unittest.TestCase):
         titulos = [d["titulo"] for d in diag]
         self.assertIn("Comprometimento Saudável", titulos)
         self.assertIn("Alavancagem Curta / Baixa", titulos)
+
+    def test_calculate_credit_card_projections_ignores_nat_or_empty_dates(self):
+        df_sample = pd.DataFrame([
+            {
+                "nome": "Notebook Dell 2/10",
+                "valor": 500.0,
+                "categoria": "Compras",
+                "gasto_em": "2026-09-10",
+                "conta_debitada": "Cartão de crédito"
+            },
+            {
+                "nome": "Notebook Dell 3/10",
+                "valor": 500.0,
+                "categoria": "Compras",
+                "gasto_em": None,
+                "conta_debitada": "Cartão de crédito"
+            },
+            {
+                "nome": "Compra Sem Data 1/3",
+                "valor": 100.0,
+                "categoria": "Compras",
+                "gasto_em": "",
+                "conta_debitada": "Cartão de crédito"
+            },
+        ])
+
+        res = calculate_credit_card_projections(df_sample, reference_date="2026-09-15")
+        df_ativas = res["compras_ativas"]
+        self.assertEqual(len(df_ativas), 1)
+        self.assertEqual(df_ativas.iloc[0]["nome_base"], "Notebook Dell")
+        self.assertEqual(df_ativas.iloc[0]["parcela_atual"], 2)
+        self.assertEqual(df_ativas.iloc[0]["mes_termino"], "05/2027")
 
 if __name__ == "__main__":
     unittest.main()

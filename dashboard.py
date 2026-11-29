@@ -123,6 +123,7 @@ _enforce_security_gate()
 from src.components import render_header, render_sidebar
 from src.tabs import (
     render_tab_visao_geral,
+    render_tab_mural_financeiro,
     render_tab_desempenho,
     render_tab_extratos,
     render_tab_cartao_credito,
@@ -248,6 +249,8 @@ render_sidebar(
 # Roteamento modular das Abas/Páginas
 if current_page == "visao_geral" or current_page == "📊 Visão Geral e Orçamento":
     render_tab_visao_geral(df_holdings, df_orders, df_receitas, df_despesas, df_dividendos)
+elif current_page == "mural_financeiro" or current_page == "🏠 Mural Financeiro da Casa":
+    render_tab_mural_financeiro(df_receitas, df_despesas)
 elif current_page == "desempenho" or current_page == "📈 Desempenho e Benchmarks":
     render_tab_desempenho(df_perf)
 elif current_page == "extratos" or current_page == "📑 Extratos e Lançamentos":

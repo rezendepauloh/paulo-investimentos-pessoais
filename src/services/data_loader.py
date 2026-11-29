@@ -12,6 +12,35 @@ from src.utils.logger import get_logger
 
 logger = get_logger("services", "data_loader")
 
+def find_native_table_last_row(all_values: list, max_empty_gap: int = 3) -> int:
+    """
+    Encontra o número (1-indexed) da última linha real da Tabela Nativa do Google Sheets,
+    ignorando textos soltos ou anotações perdidas abaixo de um bloco de linhas em branco.
+    """
+    if not all_values:
+        return 0
+    if len(all_values) == 1:
+        return 1
+
+    last_table_row = 1
+    empty_streak = 0
+
+    for row_idx, row in enumerate(all_values[1:], start=2):
+        col_a = str(row[0]).strip() if row and len(row) > 0 else ""
+        non_empty_cells = sum(1 for cell in row if str(cell).strip() != "")
+        is_table_row = bool(col_a) or non_empty_cells >= 2
+
+        if is_table_row:
+            last_table_row = row_idx
+            empty_streak = 0
+        else:
+            empty_streak += 1
+            if empty_streak > max_empty_gap:
+                break
+
+    return last_table_row
+
+
 def insert_into_native_table(spreadsheet, worksheet_name: str, rows_data: list) -> int:
     """
     Insere novas transações forçando a expansão do contêiner da Tabela Nativa do Google Sheets,
@@ -26,7 +55,7 @@ def insert_into_native_table(spreadsheet, worksheet_name: str, rows_data: list) 
 
     ws = spreadsheet.worksheet(worksheet_name)
     all_values = ws.get_all_values()
-    current_last_row = len(all_values)
+    current_last_row = find_native_table_last_row(all_values)
 
     if current_last_row <= 1:
         ws.insert_rows(safe_rows_data, row=2, value_input_option="USER_ENTERED")

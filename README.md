@@ -175,6 +175,7 @@ paulo-investimentos-pessoais/
 │   │   ├── parsers/            # Parsers dedicados por instituição bancária
 │   │   ├── data_loader.py      # Carga e sanitização Google Sheets / SQLite
 │   │   ├── analytics.py        # Motor de cálculos TWR, cotações e benchmarks
+│   │   ├── monthly_ledger.py   # Consolidação mensal de entradas, saídas e saldo acumulado
 │   │   ├── ai_allocator.py     # Consultoria e otimização de carteira via Gemini
 │   │   ├── deduplication.py    # Gerador de hash SHA-256 e detector de duplicidades
 │   │   ├── ingestion_parser.py # Ingestão de extratos OFX, CSV e OCR multimodal
@@ -232,6 +233,7 @@ A aplicação sincroniza o estado das abas e subabas nos parâmetros da URL do n
 | Módulo | Parâmetro de URL | Subabas Disponíveis (`&subtab=`) |
 | :--- | :--- | :--- |
 | **📊 Visão Geral e Orçamento** | `?tab=visao_geral` | — |
+| **🏠 Mural Financeiro da Casa** | `?tab=mural_financeiro` | — |
 | **📈 Desempenho e Benchmarks** | `?tab=desempenho` | — |
 | **📑 Extratos e Lançamentos** | `?tab=extratos` | `&subtab=receitas`, `&subtab=despesas`, `&subtab=dividendos`, `&subtab=ordens` |
 | **🔍 Análise Fundamentalista** | `?tab=fundamentalista` | `&subtab=balanco`, `&subtab=dre`, `&subtab=fluxo` |
