@@ -152,7 +152,10 @@ class TestBankParsers(unittest.TestCase):
 
     def test_inter_parser_ofx(self):
         # Validação com arquivo OFX real emitido pelo Banco Inter
-        with open("temp/Extrato-01-09-2026-a-30-09-2026-OFX.ofx", "rb") as f:
+        filepath = "temp/Extrato-01-09-2026-a-30-09-2026-OFX.ofx"
+        if not os.path.exists(filepath):
+            self.skipTest(f"Arquivo de teste local ausente: {filepath}")
+        with open(filepath, "rb") as f:
             ofx_bytes = f.read()
 
         parser = get_parser("inter")
@@ -198,7 +201,10 @@ class TestBankParsers(unittest.TestCase):
 
     def test_b3_parser_excel(self):
         # Validação com arquivo Excel real exportado da Área do Investidor B3
-        with open("temp/movimentacao-2026-10-10-12-45-10.xlsx", "rb") as f:
+        filepath = "temp/movimentacao-2026-10-10-12-45-10.xlsx"
+        if not os.path.exists(filepath):
+            self.skipTest(f"Arquivo de teste local ausente: {filepath}")
+        with open(filepath, "rb") as f:
             excel_bytes = f.read()
 
         parser = get_parser("b3")

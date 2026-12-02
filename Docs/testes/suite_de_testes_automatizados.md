@@ -19,6 +19,10 @@ A suíte de testes cobre regras de negócio financeiras, cálculos de rentabilid
   - `test_db_manager.py`: Criação de esquemas, índices e consultas no SQLite.
   - `test_portfolio_health.py`: Diagnóstico de saúde da carteira.
   - `test_fundamental_analysis.py`: Validação de indicadores fundamentalistas.
+  - `test_async_tasks.py`: Ciclo de vida de tarefas assíncronas em background, guarda contra duplicidade e captura de erros.
+  - `test_data_loader.py`: Sanitização monetária (`clean_currency`), detecção de Tabela Nativa e proteção anti-Formula Injection.
+  - `test_ai_allocator.py`: Inicialização do Gemini e geração de recomendações de alocação com mocks.
+  - `test_pluggy_service.py`: Autenticação Fail-Closed, cache de JWT e normalização de transações Open Finance com mocks.
   - `test_security.py`: Autenticação Fail-Closed, PBKDF2, tokens HMAC, rate limiting (`401`/`429`), whitelists SQL/Ticker/Spreadsheet ID, anti-XSS, anti-Formula Injection, anti-XXE, anti-Zip-Bomb e redação de segredos.
 - **Testes de Integração (`tests/integration/`):**
   - `test_data_flow.py`: Fluxo completo de leitura, sanitização e sincronização.
