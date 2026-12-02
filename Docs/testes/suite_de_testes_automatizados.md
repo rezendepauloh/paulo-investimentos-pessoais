@@ -13,6 +13,9 @@ A suíte de testes cobre regras de negócio financeiras, cálculos de rentabilid
   - `test_deduplication.py`: Geração de assinaturas SHA-256 e detecção de duplicatas.
   - `test_analytics.py`: Fórmulas TWR, preço médio e cálculo de rentabilidade.
   - `test_bank_parsers.py`: Parsers de bancos (Inter, Sicredi, C6, Nubank, 99Pay, Vuon, etc.).
+  - `test_ingestion_parser.py`: Dispatcher de ingestão de extratos OFX/CSV e normalização de lançamentos.
+  - `test_credit_card_projection.py`: Extração de parcelas `X/Y`, projeção futura de faturas e indicadores de solvência.
+  - `test_monthly_ledger.py`: Consolidação do Mural Financeiro mensal, saldo linha a linha e comparativo mensal.
   - `test_db_manager.py`: Criação de esquemas, índices e consultas no SQLite.
   - `test_portfolio_health.py`: Diagnóstico de saúde da carteira.
   - `test_fundamental_analysis.py`: Validação de indicadores fundamentalistas.

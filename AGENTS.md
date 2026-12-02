@@ -89,13 +89,19 @@ paulo-investimentos-pessoais/
 ├── src/                        # Código-fonte modular da aplicação
 │   ├── components/             # Componentes de UI reutilizáveis
 │   │   ├── header.py           # Header da aplicação com popover/drawer de navegação
-│   │   └── sidebar.py          # Barra lateral com seletores de ano, conexões e status
+│   │   ├── sidebar.py          # Barra lateral com seletores de ano, conexões e status
+│   │   └── status_banner.py    # Accordion de progresso em segundo plano via @st.fragment
 │   ├── database/               # Camada de persistência local SQLite
 │   │   └── db_manager.py       # Gestão de conexões, delta sync, criação de tabelas e índices
 │   ├── services/               # Regras de negócio, integrações e cálculo
+│   │   ├── parsers/            # Parsers dedicados por instituição bancária (Strategy)
 │   │   ├── data_loader.py      # Carga e sanitização Google Sheets / SQLite
 │   │   ├── analytics.py        # Motor de cálculos TWR, cotações e benchmarks
+│   │   ├── async_tasks.py      # Gerenciador de tarefas em segundo plano (Background Worker)
+│   │   ├── credit_card_projection.py # Projeção de parcelas de cartão de crédito e solvência
+│   │   ├── fundamental_analysis.py   # Indicadores fundamentalistas e demonstrativos
 │   │   ├── monthly_ledger.py   # Consolidação mensal de entradas, saídas e saldo acumulado
+│   │   ├── portfolio_health.py # Diagnóstico de saúde patrimonial e reserva de emergência
 │   │   ├── ai_allocator.py     # Consultoria e otimização de carteira via Gemini
 │   │   ├── deduplication.py    # Gerador de hash SHA-256 e detector inteligente de duplicidades
 │   │   ├── ingestion_parser.py # Parsers de extratos OFX, CSV e OCR multimodal
@@ -103,6 +109,7 @@ paulo-investimentos-pessoais/
 │   ├── tabs/                   # Telas / Abas modulares do painel
 │   │   ├── visao_geral.py      # Visão geral patrimonial, orçamentos e fluxo
 │   │   ├── mural_financeiro.py # Mural mensal da casa (entradas, saídas, categoria e saldo linha a linha)
+│   │   ├── cartao_credito.py   # Controle de parcelas, projeção de faturas e alívio orçamentário
 │   │   ├── desempenho.py       # Desempenho histórico e benchmarks
 │   │   ├── extratos.py         # Extratos analíticos com filtros
 │   │   ├── fundamentalista.py  # Análise de ações, FIIs e demonstrativos
@@ -118,7 +125,8 @@ paulo-investimentos-pessoais/
 ├── scripts/                    # Scripts utilitários de diagnóstico, manutenção e migração
 │   ├── auto_ajustar_splits.py  # Script de reconciliação de desdobramentos de ações
 │   ├── corrigir_planilha.py    # Sanitização e correção em lote de registros
-│   └── diagnostico.py          # Validação de integridade do ambiente e banco
+│   ├── diagnostico.py          # Validação de integridade do ambiente e banco
+│   └── remover_linha_eztc.py   # Remoção cirúrgica de lançamento distorcido na planilha
 │
 ├── tests/                      # Suíte de testes automatizados
 │   ├── conftest.py             # Fixtures e mocks compartilhados do Pytest

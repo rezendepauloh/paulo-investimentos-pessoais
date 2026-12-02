@@ -32,6 +32,8 @@
   - [3.6 Ingestão Inteligente & Conciliação Híbrida](#36-ingestão-inteligente--conciliação-híbrida)
   - [3.7 Editor Interativo de Dados & Planilhas](#37-editor-interativo-de-dados--planilhas)
   - [3.8 Configurações do Sistema & Diagnósticos](#38-configurações-do-sistema--diagnósticos)
+  - [3.9 Mural Financeiro da Casa](#39-mural-financeiro-da-casa)
+  - [3.10 Controle de Parcelas & Cartão de Crédito](#310-controle-de-parcelas--cartão-de-crédito)
 - [4. Estrutura de Diretórios](#-4-estrutura-de-diretórios)
 - [5. Como Executar (Docker Compose / WSL)](#-5-como-executar-docker-compose--wsl)
 - [6. Deep Linking & URLs Rápidas](#-6-deep-linking--urls-rápidas)
@@ -130,6 +132,14 @@ flowchart TD
 - Monitoramento de status de conexões e APIs (Google Sheets, Gemini, Pluggy, Yahoo Finance).
 - Diagnóstico de consistência contábil e disparadores de sincronização manual.
 
+### 3.9 Mural Financeiro da Casa
+- Livro-razão mensal consolidado (`monthly_ledger.py`) unificando entradas e saídas em ordem cronológica com **saldo acumulado linha a linha**.
+- Comparativo direto com o mês anterior e indicadores de saúde orçamentária doméstica.
+
+### 3.10 Controle de Parcelas & Cartão de Crédito
+- Extração automática de compras parceladas (`X/Y`) em faturas de cartão (`credit_card_projection.py`).
+- Projeção de faturas futuras mês a mês, saldo residual devedor, análise contábil de solvência, alívio orçamentário por término de parcelas e histórico de compras quitadas.
+
 ---
 
 ## 📁 4. Estrutura de Diretórios
@@ -169,24 +179,29 @@ paulo-investimentos-pessoais/
 │   └── tabs/                   # Logs específicos de cada aba/módulo
 │
 ├── src/                        # Código-fonte modular da aplicação
-│   ├── components/             # Componentes de UI reutilizáveis (header, sidebar)
+│   ├── components/             # Componentes de UI reutilizáveis (header, sidebar, status_banner)
 │   ├── database/               # Camada de persistência SQLite (db_manager.py)
 │   ├── services/               # Motores de cálculo, conectores e inteligência
 │   │   ├── parsers/            # Parsers dedicados por instituição bancária
 │   │   ├── data_loader.py      # Carga e sanitização Google Sheets / SQLite
 │   │   ├── analytics.py        # Motor de cálculos TWR, cotações e benchmarks
+│   │   ├── async_tasks.py      # Gerenciador de tarefas em segundo plano (Background Worker)
+│   │   ├── credit_card_projection.py # Projeção de parcelas de cartão de crédito e solvência
+│   │   ├── fundamental_analysis.py   # Indicadores fundamentalistas e demonstrativos
 │   │   ├── monthly_ledger.py   # Consolidação mensal de entradas, saídas e saldo acumulado
+│   │   ├── portfolio_health.py # Diagnóstico de saúde patrimonial e reserva de emergência
 │   │   ├── ai_allocator.py     # Consultoria e otimização de carteira via Gemini
 │   │   ├── deduplication.py    # Gerador de hash SHA-256 e detector de duplicidades
 │   │   ├── ingestion_parser.py # Ingestão de extratos OFX, CSV e OCR multimodal
 │   │   └── pluggy_service.py   # Conector com Open Finance (Pluggy API)
-│   ├── tabs/                   # Telas / Abas modulares do painel Streamlit
-│   └── utils/                  # Utilitários compartilhados (formatting, logger)
+│   ├── tabs/                   # Telas / Abas modulares do painel Streamlit (incl. cartao_credito.py)
+│   └── utils/                  # Utilitários compartilhados (formatting, logger, security)
 │
 ├── scripts/                    # Scripts utilitários de diagnóstico, manutenção e migração
 │   ├── auto_ajustar_splits.py  # Script de reconciliação de desdobramentos de ações
 │   ├── corrigir_planilha.py    # Sanitização e correção em lote de registros
-│   └── diagnostico.py          # Validação de integridade do ambiente e banco
+│   ├── diagnostico.py          # Validação de integridade do ambiente e banco
+│   └── remover_linha_eztc.py   # Remoção cirúrgica de lançamento distorcido na planilha
 │
 └── tests/                      # Suíte de testes automatizados
     ├── conftest.py             # Fixtures e mocks compartilhados do Pytest
@@ -234,6 +249,7 @@ A aplicação sincroniza o estado das abas e subabas nos parâmetros da URL do n
 | :--- | :--- | :--- |
 | **📊 Visão Geral e Orçamento** | `?tab=visao_geral` | — |
 | **🏠 Mural Financeiro da Casa** | `?tab=mural_financeiro` | — |
+| **💳 Cartão de Crédito & Parcelas** | `?tab=cartao_credito` | `&subtab_cartao=visao_geral`, `analise_contabil`, `compras_ativas`, `finalizacoes_mes`, `detalhes_mensais`, `historico_quitadas` |
 | **📈 Desempenho e Benchmarks** | `?tab=desempenho` | — |
 | **📑 Extratos e Lançamentos** | `?tab=extratos` | `&subtab=receitas`, `&subtab=despesas`, `&subtab=dividendos`, `&subtab=ordens` |
 | **🔍 Análise Fundamentalista** | `?tab=fundamentalista` | `&subtab=balanco`, `&subtab=dre`, `&subtab=fluxo` |
