@@ -281,4 +281,24 @@ Para mais detalhes de configuração de mocks e fixtures, consulte o [Manual da 
 
 ## 📚 8. Central de Documentação Técnica
 
-Para documentação aprofundada de regras de negócio, modelagem de banco de dados, fluxos de OCR e manuais de operação, acesse a [Central de Documentação Técnica em Docs/](Docs/README.md).
+Para documentação aprofundada de regras de negócio, modelagem de banco de dados, fluxos de OCR e manuais de operação, acesse a [Central de Documentação Técnica em Docs/](Docs/README.md):
+
+- **🏛️ Arquitetura (`Docs/arquitetura/`):**
+  - [Dossiê Global de Arquitetura](Docs/arquitetura/dossie_arquitetura_sistema.md)
+  - [Camada de Dados Híbrida (Google Sheets + SQLite)](Docs/arquitetura/camada_dados_hibrida_sheets_sqlite.md)
+  - [Motor de Analytics, TWR & Benchmarks](Docs/arquitetura/motor_analytics_twr_benchmarks.md)
+  - [Pipeline de Ingestão e Parsers Dedicados](Docs/arquitetura/pipeline_ingestao_parsers_dedicados.md)
+  - [Contexto e Futuro dos Parsers](Docs/arquitetura/contexto_e_futuro_parsers.md)
+  - [Projeção de Cartão de Crédito & Mural Financeiro](Docs/arquitetura/projecao_cartao_credito_e_mural_financeiro.md)
+  - [Saúde Patrimonial & Processamento Assíncrono](Docs/arquitetura/saude_patrimonial_e_processamento_assincrono.md)
+  - [Segurança Fail-Closed & Hardening](Docs/arquitetura/seguranca_fail_closed_e_hardening.md)
+- **📖 Guias Operacionais (`Docs/guias/`):**
+  - [Instalação e Deploy Docker](Docs/guias/instalacao_e_deploy_docker.md)
+  - [Configuração de Google Sheets e Credenciais](Docs/guias/configuracao_google_sheets_e_credenciais.md)
+  - [Conciliação de Gastos e Extratos](Docs/guias/conciliacao_gastos_e_extratos.md)
+  - [Scripts de Manutenção e Splits](Docs/guias/scripts_manutencao_e_splits.md)
+- **🧪 Testes & Qualidade (`Docs/testes/`):**
+  - [Suíte de Testes Automatizados e Governança](Docs/testes/suite_de_testes_automatizados.md)
+- **🚨 Issues & Roadmap (`Docs/issues/`):**
+  - [Backlog e Histórico de Issues](Docs/issues/backlog_e_historico_de_issues.md)
+

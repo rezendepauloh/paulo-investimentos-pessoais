@@ -51,9 +51,22 @@ flowchart TD
   ```
 - **Critério de Aceite:** 100% de aprovação na suíte de testes (0 falhas, 0 erros).
 
-### 4️⃣ Sincronizar Documentações (Sincronização & Persistência)
+### 4️⃣ Sincronizar Documentações (Sincronização & Persistência — *Docs as Code*)
 - Refletir adições de variáveis de ambiente no `.env.example`.
-- Manter o `AGENTS.md`, `README.md` e docstrings alinhados às novas implementações e parsers de instituições financeiras.
+- Manter o `AGENTS.md`, `README.md`, `Docs/README.md` e `Docs/testes/suite_de_testes_automatizados.md` alinhados às novas implementações, scripts, testes e parsers de instituições financeiras.
+- **Barreira Automática de Documentação (`tests/integration/test_docs_governance.py`):** a suíte de testes falha automaticamente caso exista:
+  - Arquivo `.md` órfão em `Docs/` (não indexado em `Docs/README.md` e `README.md`).
+  - Módulo em `src/`, script em `scripts/` ou arquivo de teste em `tests/` ausente na documentação principal.
+  - Link Markdown relativo quebrado em `README.md`, `AGENTS.md` ou `Docs/**/*.md`.
+  - Arquivo `.md` em `Docs/` sem título `# H1` válido.
+  - Variável de ambiente lida no código sem documentação correspondente no `.env.example`.
+
+### ✅ Definition of Done (DoD)
+Antes de encerrar qualquer tarefa, o agente deve obrigatoriamente garantir:
+- [ ] **Permissões executáveis:** aplicar `chmod +x` em novos scripts (`.sh` ou utilitários executáveis), quando aplicável.
+- [ ] **Suíte de testes verde:** executar `python3 tests/run_all.py` com **0 falhas e 0 erros** (incluindo segurança e barreira Docs as Code).
+- [ ] **Conferência de estado Git:** inspecionar `git status -sb` e `git diff --stat` para garantir ausência de arquivos temporários ou alterações indesejadas.
+- [ ] **Sem commit/push automático:** **nunca executar `git commit` nem `git push` automaticamente** — sempre aguardar solicitação explícita do usuário.
 
 ---
 
@@ -95,6 +108,18 @@ paulo-investimentos-pessoais/
 │   │   └── db_manager.py       # Gestão de conexões, delta sync, criação de tabelas e índices
 │   ├── services/               # Regras de negócio, integrações e cálculo
 │   │   ├── parsers/            # Parsers dedicados por instituição bancária (Strategy)
+│   │   │   ├── base_parser.py        # Contrato abstrato BaseBankParser
+│   │   │   ├── b3_parser.py          # Parser de notas/extratos B3
+│   │   │   ├── c6_parser.py          # Parser de extratos e faturas C6 Bank
+│   │   │   ├── generic_parser.py     # Parser genérico fallback OFX/CSV
+│   │   │   ├── inter_parser.py       # Parser Banco Inter (conta e cartão)
+│   │   │   ├── mercadopago_parser.py # Parser Mercado Pago
+│   │   │   ├── nubank_parser.py      # Parser Nubank (conta e cartão)
+│   │   │   ├── pay99_parser.py       # Parser 99Pay
+│   │   │   ├── sicredi_parser.py     # Parser Sicredi
+│   │   │   ├── store_cards_parser.py # Parser de cartões de loja (Renner, etc.)
+│   │   │   ├── vuon_parser.py        # Parser Vuon Card
+│   │   │   └── xp_parser.py          # Parser XP Investimentos
 │   │   ├── data_loader.py      # Carga e sanitização Google Sheets / SQLite
 │   │   ├── analytics.py        # Motor de cálculos TWR, cotações e benchmarks
 │   │   ├── async_tasks.py      # Gerenciador de tarefas em segundo plano (Background Worker)

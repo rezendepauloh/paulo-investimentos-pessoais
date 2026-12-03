@@ -3,6 +3,7 @@
 Testes unitários para cálculos de analytics e métricas de carteira (src.services.analytics).
 """
 import unittest
+from unittest.mock import patch
 import pandas as pd
 import tests.test_helpers
 from src.services.analytics import (
@@ -28,7 +29,9 @@ class TestAnalytics(unittest.TestCase):
         self.assertFalse(is_valid_yfinance_ticker("LCI 100%"))
         self.assertFalse(is_valid_yfinance_ticker("TESOURO SELIC 2029"))
 
-    def test_calculate_portfolio_holdings_basic(self):
+    @patch("src.services.analytics.get_usd_brl_rate", return_value=5.50)
+    @patch("src.services.analytics.get_current_prices", return_value={"PETR4": 42.0})
+    def test_calculate_portfolio_holdings_basic(self, _mock_prices, _mock_usd):
         df_ordens = pd.DataFrame([
             {
                 "data envio": "2026-08-01",

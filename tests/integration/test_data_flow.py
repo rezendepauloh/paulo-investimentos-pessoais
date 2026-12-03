@@ -4,6 +4,7 @@ Testes de integração: fluxo completo de ingestão e reconciliação financeira
 (leitura de extrato/ordens -> geração de hash -> persistência no SQLite -> consulta consolidada).
 """
 import unittest
+from unittest.mock import patch
 import tempfile
 import pandas as pd
 from pathlib import Path
@@ -76,7 +77,9 @@ class TestIntegrationDataFlow(unittest.TestCase):
         self.assertTrue((df_reimport["Status"] == "⚠️ Duplicado").all())
         self.assertFalse(df_reimport["Importar"].any())
 
-    def test_end_to_end_order_and_portfolio_calculation(self):
+    @patch("src.services.analytics.get_usd_brl_rate", return_value=5.50)
+    @patch("src.services.analytics.get_current_prices", return_value={"VALE3": 65.0, "ITUB4": 35.0})
+    def test_end_to_end_order_and_portfolio_calculation(self, _mock_prices, _mock_usd):
         # 1. Salva ordens de compra no banco
         df_orders = pd.DataFrame([
             {
