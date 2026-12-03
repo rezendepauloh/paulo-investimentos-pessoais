@@ -1,5 +1,9 @@
 # 🔒 Arquitetura de Segurança (Fail-Closed & Hardening)
 
+<!-- doc-ref: src/utils/security.py::hash_password_pbkdf2 -->
+<!-- doc-ref: src/utils/security.py::redact_secrets -->
+<!-- doc-ref: src/utils/logger.py::SecretRedactingFilter -->
+
 > **Objetivo:** Documentar as camadas de defesa, autenticação, sanitização e auditoria automatizada implementadas em `src/utils/security.py` e no gate de inicialização do `dashboard.py`.
 
 ---

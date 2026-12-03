@@ -1,5 +1,9 @@
 # Camada de Dados Híbrida: Google Sheets + SQLite Local
 
+<!-- doc-ref: src/database/db_manager.py::init_db -->
+<!-- doc-ref: src/database/db_manager.py::save_dataframe_delta -->
+<!-- doc-ref: src/services/data_loader.py::clean_currency -->
+
 > **Objetivo:** Documentar a integração entre a fonte de verdade na nuvem (Google Sheets) e o cache local relacional (SQLite), detalhando a sincronização incremental (Delta Sync).
 
 ---

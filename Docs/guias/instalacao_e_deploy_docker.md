@@ -1,5 +1,8 @@
 # Guia de Instalação e Deploy via Docker Compose
 
+<!-- doc-ref: 00-iniciar.sh::start_system -->
+<!-- doc-ref: 00-iniciar.sh::rodar_testes -->
+
 > **Objetivo:** Instruções passo a passo para execução do ambiente de desenvolvimento (WSL/Linux) e produção (Servidor Homelab / Dockge).
 
 ---

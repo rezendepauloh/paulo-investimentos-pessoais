@@ -239,6 +239,19 @@ chmod 755 00-iniciar.sh
 
 A interface web estará disponível localmente em: **`http://127.0.0.1:8502`** (ou via túnel SSH em ambientes remotos).
 
+#### Flags CLI do Orquestrador (`00-iniciar.sh`)
+
+| Flag | Aliases | Ação |
+| :--- | :--- | :--- |
+| `--start` | `-s` | Inicia o Painel de Investimentos via Docker Compose |
+| `--build` | `-b` | Reconstrói a imagem Docker e inicia o painel |
+| `--diagnostico` | `--diag` | Executa o script de diagnóstico da carteira (`scripts/diagnostico.py`) |
+| `--test` | `--tests`, `-t` | Executa a suíte completa de testes automatizados (`tests/run_all.py`) |
+| `--rebuild` | `-r` | Reconstrói a imagem Docker do zero (`--no-cache`) |
+| `--down` | `--stop`, `-d` | Para e remove os containers do sistema |
+| `--deploy` | `-dp` | Executa deploy remoto no servidor / Homelab (Fail-Closed) |
+| `--help` | `-h` | Exibe a ajuda completa de uso no terminal |
+
 ---
 
 ## 🧭 6. Deep Linking & URLs Rápidas

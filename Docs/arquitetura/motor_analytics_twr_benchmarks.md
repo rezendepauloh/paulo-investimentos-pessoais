@@ -1,5 +1,8 @@
 # Motor de Analytics: TWR, Benchmarks e Custódia
 
+<!-- doc-ref: src/services/analytics.py::calculate_portfolio_holdings -->
+<!-- doc-ref: src/services/analytics.py::normalize_ticker -->
+
 > **Objetivo:** Documentar as fórmulas, bibliotecas financeiras e metodologias de cálculo de desempenho patrimonial aplicadas em `src/services/analytics.py`.
 
 ---

@@ -1,5 +1,8 @@
 # 🩺 Saúde Patrimonial & ⏳ Processamento Assíncrono
 
+<!-- doc-ref: src/services/portfolio_health.py::calculate_portfolio_health_indicators -->
+<!-- doc-ref: src/services/async_tasks.py::get_task_state -->
+
 > **Objetivo:** Documentar o motor de diagnóstico de saúde financeira da carteira (`portfolio_health.py`) e a arquitetura de execução de tarefas em segundo plano com atualização leve (`async_tasks.py` + `status_banner.py`).
 
 ---

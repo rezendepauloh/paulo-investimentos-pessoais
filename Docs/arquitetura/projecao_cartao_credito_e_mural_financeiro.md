@@ -1,5 +1,9 @@
 # 💳 Projeção de Cartão de Crédito & 🏠 Mural Financeiro da Casa
 
+<!-- doc-ref: src/services/credit_card_projection.py::calculate_credit_card_projections -->
+<!-- doc-ref: src/services/credit_card_projection.py::extract_installment_info -->
+<!-- doc-ref: src/services/monthly_ledger.py::get_available_months -->
+
 > **Objetivo:** Documentar a arquitetura, regras de negócio e fluxo de dados dos módulos de controle orçamentário mensal (**Mural Financeiro**) e previsão de parcelamentos (**Cartão de Crédito**).
 
 ---

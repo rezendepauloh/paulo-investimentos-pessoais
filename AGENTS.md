@@ -60,11 +60,14 @@ flowchart TD
   - Link Markdown relativo quebrado em `README.md`, `AGENTS.md` ou `Docs/**/*.md`.
   - Arquivo `.md` em `Docs/` sem título `# H1` válido.
   - Variável de ambiente lida no código sem documentação correspondente no `.env.example`.
+  - Referência `<!-- doc-ref: caminho/arquivo::simbolo -->` apontando para arquivo ou símbolo inexistente (validado via AST em Python e regex em Bash/outras linguagens).
+  - Flag CLI (`--flag`) do orquestrador `00-iniciar.sh` não documentada no `README.md`.
 
 ### ✅ Definition of Done (DoD)
 Antes de encerrar qualquer tarefa, o agente deve obrigatoriamente garantir:
 - [ ] **Permissões executáveis:** aplicar `chmod +x` em novos scripts (`.sh` ou utilitários executáveis), quando aplicável.
 - [ ] **Suíte de testes verde:** executar `python3 tests/run_all.py` com **0 falhas e 0 erros** (incluindo segurança e barreira Docs as Code).
+- [ ] **Sincronia de guias via `doc-ref`:** se `git diff` alterou comportamento visível, verificar `rg 'doc-ref:' Docs/` e atualizar os guias impactados.
 - [ ] **Conferência de estado Git:** inspecionar `git status -sb` e `git diff --stat` para garantir ausência de arquivos temporários ou alterações indesejadas.
 - [ ] **Sem commit/push automático:** **nunca executar `git commit` nem `git push` automaticamente** — sempre aguardar solicitação explícita do usuário.
 

@@ -1,5 +1,9 @@
 # Pipeline de Ingestão e Parsers Dedicados por Instituição
 
+<!-- doc-ref: src/services/ingestion_parser.py::parse_csv -->
+<!-- doc-ref: src/services/deduplication.py::identify_duplicates -->
+<!-- doc-ref: src/services/parsers/base_parser.py::BaseBankParser -->
+
 > **Objetivo:** Documentar a arquitetura dos parsers bancários (`src/services/parsers/`), ingestão multimodal via Gemini Vision e prevenção de duplicidades.
 
 ---

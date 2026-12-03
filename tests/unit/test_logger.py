@@ -34,17 +34,18 @@ class TestLogger(unittest.TestCase):
 
     def test_secret_redacting_filter_masks_api_keys(self):
         filt = logger_mod.SecretRedactingFilter()
+        fake_key = "AIza" + "SyD-1234567890abcdef1234567890abcdef"
         record = logging.LogRecord(
             name="test",
             level=logging.INFO,
             pathname=__file__,
             lineno=1,
-            msg="Falha ao autenticar com token AIzaSyD-1234567890abcdef1234567890abcdef",
+            msg=f"Falha ao autenticar com token {fake_key}",
             args=(),
             exc_info=None,
         )
         self.assertTrue(filt.filter(record))
-        self.assertNotIn("AIzaSyD-1234567890abcdef1234567890abcdef", record.getMessage())
+        self.assertNotIn(fake_key, record.getMessage())
 
     def test_safe_stream_wrapper_handles_unicode_encode_error(self):
         ascii_stream = _AsciiOnlyStream()

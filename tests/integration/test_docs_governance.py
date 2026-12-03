@@ -5,6 +5,7 @@ Barreira automática de governança de documentação ("Docs as Code").
 Garante que documentação, código-fonte, scripts, suíte de testes e `.env.example`
 permaneçam permanentemente sincronizados a cada alteração no repositório.
 """
+import ast
 import re
 import unittest
 from pathlib import Path
@@ -17,6 +18,7 @@ AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 DOCS_README_PATH = DOCS_DIR / "README.md"
 TEST_DOC_PATH = DOCS_DIR / "testes" / "suite_de_testes_automatizados.md"
 ENV_EXAMPLE_PATH = REPO_ROOT / ".env.example"
+LAUNCHER_PATH = REPO_ROOT / "00-iniciar.sh"
 
 # Pastas de runtime / gitignored que podem ser referenciadas em exemplos sem existir em CI limpo
 RUNTIME_IGNORED_PREFIXES = ("data/", "logs/", ".env")
@@ -190,6 +192,116 @@ class TestDocsGovernance(unittest.TestCase):
             undocumented_envs,
             {},
             f"Variáveis de ambiente lidas no código mas ausentes em .env.example: {undocumented_envs}",
+        )
+
+    @staticmethod
+    def _symbol_exists_in_python(file_path: Path, symbol: str) -> bool:
+        tree = ast.parse(file_path.read_text(encoding="utf-8"))
+        parts = symbol.split(".")
+        nodes = tree.body
+        for idx, part in enumerate(parts):
+            matched = None
+            for node in nodes:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == part:
+                    matched = node
+                    break
+                if isinstance(node, ast.Assign):
+                    for target in node.targets:
+                        if isinstance(target, ast.Name) and target.id == part:
+                            matched = node
+                            break
+                if matched is not None:
+                    break
+            if matched is None:
+                return False
+            if idx < len(parts) - 1:
+                if isinstance(matched, ast.ClassDef):
+                    nodes = matched.body
+                else:
+                    return False
+        return True
+
+    @staticmethod
+    def _symbol_exists_via_regex(file_path: Path, symbol: str) -> bool:
+        text = file_path.read_text(encoding="utf-8", errors="ignore")
+        escaped = re.escape(symbol)
+        patterns = [
+            rf"^\s*(?:function\s+)?{escaped}\s*\(\s*\)",
+            rf"^\s*(?:pub\s+)?(?:async\s+)?(?:fn|struct|enum|trait|type|const)\s+{escaped}\b",
+            rf"^\s*(?:export\s+)?(?:async\s+)?(?:function|class|const|let|var)\s+{escaped}\b",
+        ]
+        return any(re.search(p, text, re.MULTILINE) for p in patterns)
+
+    def test_doc_ref_markers_resolve_to_existing_files_and_symbols(self):
+        md_files = [README_PATH, AGENTS_PATH] + sorted(DOCS_DIR.rglob("*.md"))
+        fenced_code_re = re.compile(r"```.*?```", re.DOTALL)
+        inline_code_re = re.compile(r"`[^`]+`")
+        doc_ref_re = re.compile(r"<!--\s*doc-ref:\s*([^\s>]+)\s*-->")
+
+        total_refs = 0
+        broken_refs = []
+
+        for md_file in md_files:
+            raw = md_file.read_text(encoding="utf-8")
+            cleaned = inline_code_re.sub("", fenced_code_re.sub("", raw))
+            rel_md = md_file.relative_to(REPO_ROOT).as_posix()
+
+            for match in doc_ref_re.finditer(cleaned):
+                total_refs += 1
+                ref_value = match.group(1).strip()
+                if "::" in ref_value:
+                    rel_target, symbol = ref_value.split("::", 1)
+                else:
+                    rel_target, symbol = ref_value, None
+
+                target_path = (REPO_ROOT / rel_target).resolve()
+                if not target_path.exists():
+                    broken_refs.append(f"{rel_md} -> {ref_value} (arquivo inexistente)")
+                    continue
+
+                if symbol:
+                    if target_path.suffix == ".py":
+                        exists = self._symbol_exists_in_python(target_path, symbol)
+                    else:
+                        exists = self._symbol_exists_via_regex(target_path, symbol)
+                    if not exists:
+                        broken_refs.append(f"{rel_md} -> {ref_value} (símbolo '{symbol}' não encontrado)")
+
+        self.assertGreater(
+            total_refs,
+            0,
+            "Nenhuma referência '<!-- doc-ref: caminho::simbolo -->' encontrada na documentação.",
+        )
+        self.assertEqual(
+            broken_refs,
+            [],
+            f"Referências doc-ref quebradas detectadas: {broken_refs}",
+        )
+
+    def test_cli_flags_in_launcher_documented_in_readme(self):
+        self.assertTrue(LAUNCHER_PATH.exists(), "Orquestrador 00-iniciar.sh não encontrado.")
+        launcher_text = LAUNCHER_PATH.read_text(encoding="utf-8")
+        readme_text = README_PATH.read_text(encoding="utf-8")
+
+        case_match = re.search(r'case\s+"\$1"\s+in(.*?)esac', launcher_text, re.DOTALL)
+        self.assertIsNotNone(case_match, "Bloco 'case \"$1\" in' não encontrado em 00-iniciar.sh.")
+
+        case_body = case_match.group(1)
+        cli_flags = set()
+        for line in case_body.splitlines():
+            stripped = line.strip()
+            if stripped.endswith(")") and "--" in stripped and not stripped.startswith("#"):
+                for token in stripped[:-1].split("|"):
+                    token = token.strip()
+                    if token.startswith("--"):
+                        cli_flags.add(token)
+
+        self.assertTrue(cli_flags, "Nenhuma flag CLI '--*' encontrada no bloco case de 00-iniciar.sh.")
+        missing_flags = sorted(flag for flag in cli_flags if flag not in readme_text)
+        self.assertEqual(
+            missing_flags,
+            [],
+            f"Flags CLI de 00-iniciar.sh ausentes no README.md: {missing_flags}",
         )
 
 
