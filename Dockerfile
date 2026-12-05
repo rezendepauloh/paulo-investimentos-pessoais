@@ -64,6 +64,8 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=15s --retries=3 \
     CMD curl --fail http://127.0.0.1:${STREAMLIT_PORT}/_stcore/health || exit 1
 
 # Comando padrão de inicialização
+ARG APP_VERSION=dev
+LABEL org.opencontainers.image.version="${APP_VERSION}"
 CMD ["streamlit", "run", "dashboard.py"]
 
 
