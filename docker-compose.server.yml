@@ -33,3 +33,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+    networks:
+      - homelab_network
+
+networks:
+  homelab_network:
+    external: true
