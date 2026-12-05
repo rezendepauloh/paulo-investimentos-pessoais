@@ -65,6 +65,10 @@ flowchart TD
 
 ### ✅ Definition of Done (DoD)
 Antes de encerrar qualquer tarefa, o agente deve obrigatoriamente garantir:
+- [ ] **Versionamento SemVer (`VERSION`):** sempre incrementar `VERSION` seguindo SemVer após alterações:
+  - **Patch (`0.0.X`)**: correções de bug, ajustes de texto, documentação ou refatorações internas sem novos recursos.
+  - **Minor (`0.X.0`)**: nova funcionalidade compatível.
+  - **Major (`X.0.0`)**: mudança incompatível (*breaking change*) ou alteração estrutural grande.
 - [ ] **Permissões executáveis:** aplicar `chmod +x` em novos scripts (`.sh` ou utilitários executáveis), quando aplicável.
 - [ ] **Suíte de testes verde:** executar `python3 tests/run_all.py` com **0 falhas e 0 erros** (incluindo segurança e barreira Docs as Code).
 - [ ] **Sincronia de guias via `doc-ref`:** se `git diff` alterou comportamento visível, verificar `rg 'doc-ref:' Docs/` e atualizar os guias impactados.
@@ -130,6 +134,7 @@ paulo-investimentos-pessoais/
 │   │   ├── fundamental_analysis.py   # Indicadores fundamentalistas e demonstrativos
 │   │   ├── monthly_ledger.py   # Consolidação mensal de entradas, saídas e saldo acumulado
 │   │   ├── portfolio_health.py # Diagnóstico de saúde patrimonial e reserva de emergência
+│   │   ├── recurring_forecast.py # Projeção de receitas e despesas recorrentes
 │   │   ├── ai_allocator.py     # Consultoria e otimização de carteira via Gemini
 │   │   ├── deduplication.py    # Gerador de hash SHA-256 e detector inteligente de duplicidades
 │   │   ├── ingestion_parser.py # Parsers de extratos OFX, CSV e OCR multimodal

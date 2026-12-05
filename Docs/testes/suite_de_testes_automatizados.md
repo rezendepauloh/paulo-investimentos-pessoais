@@ -29,6 +29,8 @@ A suíte de testes cobre regras de negócio financeiras, cálculos de rentabilid
   - `test_ai_allocator.py`: Inicialização do Gemini e geração de recomendações de alocação com mocks.
   - `test_pluggy_service.py`: Autenticação Fail-Closed, cache de JWT e normalização de transações Open Finance com mocks.
   - `test_security.py`: Autenticação Fail-Closed, PBKDF2, tokens HMAC, rate limiting (`401`/`429`), whitelists SQL/Ticker/Spreadsheet ID, anti-XSS, anti-Formula Injection, anti-XXE, anti-Zip-Bomb e redação de segredos.
+  - `test_recurring_forecast.py`: Projeção de receitas e despesas recorrentes.
+  - `test_versioning.py`: Validação de formato SemVer em `VERSION`, sincronia com manifestos e exigência de atualização de versão em alterações funcionais.
 - **Testes de Integração (`tests/integration/`):**
   - `test_data_flow.py`: Fluxo completo de leitura, sanitização e sincronização.
   - `test_security_audit.py`: Varredura contínua de segredos em `git ls-files`, validação Fail-Closed de scripts (`00-iniciar.sh`, `remover_linha_eztc.py`), checagem de hardening de infraestrutura e permissões de arquivos (`.env` `chmod 600`).
