@@ -786,6 +786,7 @@ def render_tab_mural_financeiro(df_receitas: pd.DataFrame, df_despesas: pd.DataF
     """
     modo_privacidade = st.session_state.get("mural_modo_privacidade", False)
     incluir_proventos = st.session_state.get("mural_incluir_proventos", False)
+    incluir_previsoes = st.session_state.get("mural_incluir_previsoes", True)
     somente_realizados = st.session_state.get("mural_somente_realizados", False)
     busca_texto = st.session_state.get("mural_busca", "")
     tipo_filtro = st.session_state.get("mural_tipo_filtro", "Todos")
@@ -803,6 +804,7 @@ def render_tab_mural_financeiro(df_receitas: pd.DataFrame, df_despesas: pd.DataF
         df_receitas,
         df_despesas,
         incluir_proventos=incluir_proventos,
+        incluir_previsoes=incluir_previsoes,
     )
 
     if not meses_disponiveis:
@@ -846,6 +848,7 @@ def render_tab_mural_financeiro(df_receitas: pd.DataFrame, df_despesas: pd.DataF
         mes_ano=mes_selecionado,
         incluir_proventos=incluir_proventos,
         somente_realizados=somente_realizados,
+        incluir_previsoes=incluir_previsoes,
         saldo_inicial=saldo_inicial,
         tipo_filtro=tipo_filtro,
         categorias_filtro=categorias_filtro,

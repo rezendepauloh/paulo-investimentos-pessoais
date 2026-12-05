@@ -169,10 +169,12 @@ def _render_sidebar_mural_financeiro(df_receitas, df_despesas):
     st.markdown("---")
 
     incluir_proventos = st.session_state.get("mural_incluir_proventos", False)
+    incluir_previsoes = st.session_state.get("mural_incluir_previsoes", True)
     meses_disponiveis = get_available_months(
         df_receitas,
         df_despesas,
         incluir_proventos=incluir_proventos,
+        incluir_previsoes=incluir_previsoes,
     )
 
     if meses_disponiveis:
@@ -338,6 +340,16 @@ def _render_sidebar_mural_financeiro(df_receitas, df_despesas):
         key="mural_toggle_privacidade",
     )
     st.session_state["mural_modo_privacidade"] = modo_privacidade
+
+    incluir_prev_novo = st.toggle(
+        "🔮 Projetar Contas Fixas & Parcelados",
+        value=incluir_previsoes,
+        help="Projeta automaticamente contas fixas da casa (com reajuste INCC no apartamento) e parcelas futuras do cartão ainda não importadas no mês.",
+        key="mural_toggle_previsoes",
+    )
+    if incluir_prev_novo != incluir_previsoes:
+        st.session_state["mural_incluir_previsoes"] = incluir_prev_novo
+        st.rerun()
 
     incluir_prov_novo = st.toggle(
         "📈 Incluir Proventos / Dividendos",

@@ -127,10 +127,11 @@ def get_available_months(
     df_receitas: pd.DataFrame | None,
     df_despesas: pd.DataFrame | None,
     incluir_proventos: bool = False,
+    incluir_previsoes: bool = False,
 ) -> list[str]:
     """
     Retorna lista ordenada decrescente (mais recente primeiro) dos meses disponíveis
-    no formato 'MM/YYYY' considerando receitas e despesas.
+    no formato 'MM/YYYY' considerando receitas, despesas e (opcionalmente) meses previstos.
     """
     months: set[str] = set()
 
@@ -142,6 +143,11 @@ def get_available_months(
     if df_despesas is not None and not df_despesas.empty and "Gasto em" in df_despesas.columns:
         dt_d = _parse_dates_safe(df_despesas["Gasto em"]).dropna()
         months.update(dt_d.dt.strftime("%m/%Y").tolist())
+
+    if incluir_previsoes:
+        from src.services.recurring_forecast import get_forecast_months
+
+        months.update(get_forecast_months(df_despesas))
 
     return sorted(months, key=lambda x: pd.to_datetime(x, format="%m/%Y"), reverse=True)
 
@@ -185,6 +191,7 @@ def build_monthly_ledger(
     mes_ano: str,
     incluir_proventos: bool = False,
     somente_realizados: bool = False,
+    incluir_previsoes: bool = False,
     saldo_inicial: float = 0.0,
     tipo_filtro: str = "Todos",
     categorias_filtro: list[str] | None = None,
@@ -196,10 +203,29 @@ def build_monthly_ledger(
 ) -> tuple[pd.DataFrame, dict]:
     """
     Constrói o extrato consolidado (Mural Financeiro) para um mês ('MM/YYYY')
-    com suporte a filtros completos, escopo realizado/previsto e saldo inicial.
+    com suporte a filtros completos, escopo realizado/previsto, previsões automáticas
+    (contas fixas + parcelados) e saldo inicial.
     """
     records: list[dict] = []
     saldo_inicial_val = float(saldo_inicial or 0.0)
+
+    # Anexa despesas previstas (contas fixas + parcelados ainda não importados no mês)
+    df_despesas_eff = df_despesas
+    if incluir_previsoes and not somente_realizados:
+        from src.services.recurring_forecast import build_forecast_expenses_for_month
+
+        df_prev = build_forecast_expenses_for_month(
+            df_despesas=df_despesas,
+            mes_ano=mes_ano,
+            incluir_fixas=True,
+            incluir_parcelados=True,
+            reference_date=reference_date,
+        )
+        if not df_prev.empty:
+            if df_despesas is not None and not df_despesas.empty:
+                df_despesas_eff = pd.concat([df_despesas, df_prev], ignore_index=True)
+            else:
+                df_despesas_eff = df_prev
 
     # 1. Receitas do mês
     df_rec = _filter_receitas_base(df_receitas, incluir_proventos=incluir_proventos)
@@ -234,10 +260,10 @@ def build_monthly_ledger(
             )
 
     # 2. Despesas do mês
-    if df_despesas is not None and not df_despesas.empty and "Gasto em" in df_despesas.columns:
-        dt_desp = _parse_dates_safe(df_despesas["Gasto em"])
+    if df_despesas_eff is not None and not df_despesas_eff.empty and "Gasto em" in df_despesas_eff.columns:
+        dt_desp = _parse_dates_safe(df_despesas_eff["Gasto em"])
         mask_desp = dt_desp.dt.strftime("%m/%Y") == mes_ano
-        for idx, row in df_despesas[mask_desp].iterrows():
+        for idx, row in df_despesas_eff[mask_desp].iterrows():
             dt_val = dt_desp.loc[idx]
             realizado = _is_realized_entry(dt_val, row.get("Dias até"), reference_date=reference_date)
             if somente_realizados and not realizado:
