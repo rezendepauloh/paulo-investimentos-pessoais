@@ -1,0 +1,29 @@
+[project]
+name = "paulo-investimentos-pessoais"
+version = "1.1.0"
+description = "Plataforma e ecossistema analítico financeiro desenvolvido em Python com Streamlit para gestão patrimonial, acompanhamento de carteira e controle orçamentário."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit>=1.30.0",
+    "pandas>=2.0.0",
+    "yfinance>=0.2.35",
+    "google-generativeai>=0.3.2",
+    "gspread>=5.12.0",
+    "google-auth>=2.25.0",
+    "python-dotenv>=1.0.0",
+    "plotly>=5.18.0",
+    "requests>=2.31.0",
+    "ofxtools>=0.9.5",
+    "pydantic>=2.0.0",
+    "openpyxl>=3.1.0",
+    "pypdf>=5.0.0",
+    "pytesseract>=0.3.10",
+    "pillow>=10.0.0",
+    "pdf2image>=1.17.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]

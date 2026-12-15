@@ -31,10 +31,15 @@ RUN if [ -d /tmp/certs ] && [ -n "$(ls -A /tmp/certs 2>/dev/null)" ]; then \
         update-ca-certificates; \
     fi && rm -rf /tmp/certs
 
-# Copia e instala dependências do Python com validação estrita de certificados HTTPS
-COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt
+# Instala uv (gerenciador de pacotes Python em Rust)
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# Copia e instala dependências do Python com uv (reprodutível via uv.lock)
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH="/app/.venv/bin:$PATH"
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
 
 # Cria usuário não-privilegiado para execução segura do contêiner (Princípio do Menor Privilégio)
 RUN groupadd --gid 10001 appgroup \
