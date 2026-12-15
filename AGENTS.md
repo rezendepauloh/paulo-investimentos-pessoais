@@ -88,7 +88,8 @@ paulo-investimentos-pessoais/
 ├── Dockerfile                  # Container Python 3.12-slim-bookworm otimizado
 ├── docker-compose.yml          # Orquestração do app Streamlit de desenvolvimento (porta 8502)
 ├── docker-compose.server.yml   # Orquestração para servidor de produção / homelab
-├── requirements.txt            # Dependências gerenciadas (Streamlit, Pandas, Plotly, yfinance, gspread, etc.)
+├── pyproject.toml              # Dependências e metadados do projeto (gerenciados via uv)
+├── uv.lock                     # Lockfile determinístico de dependências (uv)
 ├── cspell.json                 # Dicionário de termos do verificador ortográfico
 │
 ├── assets/                     # Recursos visuais e estilização
