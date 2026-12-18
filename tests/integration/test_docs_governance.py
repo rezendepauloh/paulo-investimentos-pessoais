@@ -7,6 +7,7 @@ permaneçam permanentemente sincronizados a cada alteração no repositório.
 """
 import ast
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -14,11 +15,14 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DOCS_DIR = REPO_ROOT / "Docs"
 README_PATH = REPO_ROOT / "README.md"
+README_PT_PATH = REPO_ROOT / "README.pt-BR.md"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 DOCS_README_PATH = DOCS_DIR / "README.md"
+DOCS_README_PT_PATH = DOCS_DIR / "README.pt-BR.md"
 TEST_DOC_PATH = DOCS_DIR / "testes" / "suite_de_testes_automatizados.md"
 ENV_EXAMPLE_PATH = REPO_ROOT / ".env.example"
 LAUNCHER_PATH = REPO_ROOT / "00-iniciar.sh"
+I18N_SCRIPT_PATH = REPO_ROOT / "scripts" / "check-docs-i18n.sh"
 
 # Pastas de runtime / gitignored que podem ser referenciadas em exemplos sem existir em CI limpo
 RUNTIME_IGNORED_PREFIXES = ("data/", "logs/", ".env")
@@ -42,38 +46,74 @@ SYSTEM_ENV_ALLOWLIST = {
 class TestDocsGovernance(unittest.TestCase):
     """Valida integridade estrutural, links, indexação e variáveis de ambiente (Docs as Code)."""
 
+    def test_bilingual_docs_parity_script(self):
+        self.assertTrue(I18N_SCRIPT_PATH.exists(), "Script scripts/check-docs-i18n.sh não encontrado.")
+        result = subprocess.run(
+            ["bash", str(I18N_SCRIPT_PATH)],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            result.returncode,
+            0,
+            f"Falha na validação bilíngue (check-docs-i18n.sh):\nSTDOUT: {result.stdout}\nSTDERR: {result.stderr}",
+        )
+
     def test_no_orphan_docs_in_docs_and_root_readme(self):
         docs_readme = DOCS_README_PATH.read_text(encoding="utf-8")
+        docs_readme_pt = DOCS_README_PT_PATH.read_text(encoding="utf-8")
         root_readme = README_PATH.read_text(encoding="utf-8")
+        root_readme_pt = README_PT_PATH.read_text(encoding="utf-8")
 
         missing_in_docs_readme = []
         missing_in_root_readme = []
+        missing_in_docs_readme_pt = []
+        missing_in_root_readme_pt = []
 
         for md_file in sorted(DOCS_DIR.rglob("*.md")):
-            if md_file == DOCS_README_PATH:
+            if md_file in (DOCS_README_PATH, DOCS_README_PT_PATH):
                 continue
             rel_from_docs = md_file.relative_to(DOCS_DIR).as_posix()
             rel_from_root = md_file.relative_to(REPO_ROOT).as_posix()
 
-            if rel_from_docs not in docs_readme:
-                missing_in_docs_readme.append(rel_from_docs)
-            if rel_from_root not in root_readme:
-                missing_in_root_readme.append(rel_from_root)
+            if md_file.name.endswith(".pt-BR.md"):
+                if rel_from_docs not in docs_readme_pt:
+                    missing_in_docs_readme_pt.append(rel_from_docs)
+                if rel_from_root not in root_readme_pt:
+                    missing_in_root_readme_pt.append(rel_from_root)
+            else:
+                if rel_from_docs not in docs_readme:
+                    missing_in_docs_readme.append(rel_from_docs)
+                if rel_from_root not in root_readme:
+                    missing_in_root_readme.append(rel_from_root)
 
         self.assertEqual(
             missing_in_docs_readme,
             [],
-            f"Arquivos em Docs/ órfãos (não indexados em Docs/README.md): {missing_in_docs_readme}",
+            f"Arquivos EN em Docs/ órfãos (não indexados em Docs/README.md): {missing_in_docs_readme}",
         )
         self.assertEqual(
             missing_in_root_readme,
             [],
-            f"Arquivos em Docs/ órfãos (não indexados em README.md): {missing_in_root_readme}",
+            f"Arquivos EN em Docs/ órfãos (não indexados em README.md): {missing_in_root_readme}",
+        )
+        self.assertEqual(
+            missing_in_docs_readme_pt,
+            [],
+            f"Arquivos PT-BR em Docs/ órfãos (não indexados em Docs/README.pt-BR.md): {missing_in_docs_readme_pt}",
+        )
+        self.assertEqual(
+            missing_in_root_readme_pt,
+            [],
+            f"Arquivos PT-BR em Docs/ órfãos (não indexados em README.pt-BR.md): {missing_in_root_readme_pt}",
         )
 
     def test_all_modules_scripts_and_tests_documented(self):
         agents_text = AGENTS_PATH.read_text(encoding="utf-8")
         readme_text = README_PATH.read_text(encoding="utf-8")
+        readme_pt_text = README_PT_PATH.read_text(encoding="utf-8")
         test_doc_text = TEST_DOC_PATH.read_text(encoding="utf-8")
         main_docs = agents_text + "\n" + readme_text
 
@@ -115,7 +155,7 @@ class TestDocsGovernance(unittest.TestCase):
         )
 
     def test_no_broken_relative_markdown_links(self):
-        md_files = [README_PATH, AGENTS_PATH] + sorted(DOCS_DIR.rglob("*.md"))
+        md_files = [README_PATH, README_PT_PATH, AGENTS_PATH] + sorted(DOCS_DIR.rglob("*.md"))
         link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
         fenced_code_re = re.compile(r"```.*?```", re.DOTALL)
         inline_code_re = re.compile(r"`[^`]+`")
@@ -233,7 +273,7 @@ class TestDocsGovernance(unittest.TestCase):
         return any(re.search(p, text, re.MULTILINE) for p in patterns)
 
     def test_doc_ref_markers_resolve_to_existing_files_and_symbols(self):
-        md_files = [README_PATH, AGENTS_PATH] + sorted(DOCS_DIR.rglob("*.md"))
+        md_files = [README_PATH, README_PT_PATH, AGENTS_PATH] + sorted(DOCS_DIR.rglob("*.md"))
         fenced_code_re = re.compile(r"```.*?```", re.DOTALL)
         inline_code_re = re.compile(r"`[^`]+`")
         doc_ref_re = re.compile(r"<!--\s*doc-ref:\s*([^\s>]+)\s*-->")
@@ -282,6 +322,7 @@ class TestDocsGovernance(unittest.TestCase):
         self.assertTrue(LAUNCHER_PATH.exists(), "Orquestrador 00-iniciar.sh não encontrado.")
         launcher_text = LAUNCHER_PATH.read_text(encoding="utf-8")
         readme_text = README_PATH.read_text(encoding="utf-8")
+        readme_pt_text = README_PT_PATH.read_text(encoding="utf-8")
 
         case_match = re.search(r'case\s+"\$1"\s+in(.*?)esac', launcher_text, re.DOTALL)
         self.assertIsNotNone(case_match, "Bloco 'case \"$1\" in' não encontrado em 00-iniciar.sh.")
@@ -298,10 +339,16 @@ class TestDocsGovernance(unittest.TestCase):
 
         self.assertTrue(cli_flags, "Nenhuma flag CLI '--*' encontrada no bloco case de 00-iniciar.sh.")
         missing_flags = sorted(flag for flag in cli_flags if flag not in readme_text)
+        missing_flags_pt = sorted(flag for flag in cli_flags if flag not in readme_pt_text)
         self.assertEqual(
             missing_flags,
             [],
             f"Flags CLI de 00-iniciar.sh ausentes no README.md: {missing_flags}",
+        )
+        self.assertEqual(
+            missing_flags_pt,
+            [],
+            f"Flags CLI de 00-iniciar.sh ausentes no README.pt-BR.md: {missing_flags_pt}",
         )
 
 

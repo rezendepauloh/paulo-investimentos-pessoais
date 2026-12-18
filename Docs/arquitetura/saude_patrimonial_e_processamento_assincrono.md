@@ -1,43 +1,45 @@
-# 🩺 Saúde Patrimonial & ⏳ Processamento Assíncrono
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](saude_patrimonial_e_processamento_assincrono.pt-BR.md)
+
+# 🩺 Portfolio Health & ⏳ Asynchronous Processing
 
 <!-- doc-ref: src/services/portfolio_health.py::calculate_portfolio_health_indicators -->
 <!-- doc-ref: src/services/async_tasks.py::get_task_state -->
 
-> **Objetivo:** Documentar o motor de diagnóstico de saúde financeira da carteira (`portfolio_health.py`) e a arquitetura de execução de tarefas em segundo plano com atualização leve (`async_tasks.py` + `status_banner.py`).
+> **Objective:** Document the portfolio financial health diagnostics engine (`portfolio_health.py`) and the background task execution architecture with lightweight UI refresh (`async_tasks.py` + `status_banner.py`).
 
 ---
 
-## 1. Diagnóstico Patrimonial & Saúde Financeira
+## 1. Wealth Diagnostics & Financial Health
 
-- **Serviço:** `src/services/portfolio_health.py`
-- **Testes Unitários:** `tests/unit/test_portfolio_health.py`
+- **Service:** `src/services/portfolio_health.py`
+- **Unit Tests:** `tests/unit/test_portfolio_health.py`
 
-A função `calculate_portfolio_health_indicators` cruza posições atuais (`df_holdings`), despesas (`df_despesas`), receitas (`df_receitas`) e performance histórica (`df_perf`) para consolidar quatro pilares:
+The `calculate_portfolio_health_indicators` function cross-references current holdings (`df_holdings`), expenses (`df_despesas`), income (`df_receitas`), and historical performance (`df_perf`) to consolidate four pillars:
 
-1. **Índice de Cobertura da Reserva de Emergência:**
-   - Identifica ativos de alta liquidez (`Renda Fixa`, `Tesouro Direto`, `Caixa`, `CDB`, `LCI`, `LCA`).
-   - Calcula o custo de vida mensal médio (total e essencial, com fallback de 70% quando a classificação `Essencial vs. Não Essencial` não estiver preenchida).
-   - Retorna quantos meses de custo essencial estão cobertos pela reserva.
-2. **Taxa de Poupança & Capacidade de Aporte:**
-   - Mede a relação entre receitas, despesas e sobra mensal média disponível para novos aportes.
-3. **Rentabilidade Real vs. IPCA:**
-   - Compara o retorno nominal acumulado da carteira contra a inflação acumulada (IPCA) e CDI para apurar o ganho real de poder de compra.
-4. **Rebalanceamento & Alocação Orientada:**
-   - Aponta desvios percentuais em relação às metas de alocação por classe de ativo.
+1. **Emergency Fund Coverage Ratio:**
+   - Identifies high-liquidity assets (`Renda Fixa`, `Tesouro Direto`, `Caixa`, `CDB`, `LCI`, `LCA`).
+   - Calculates average monthly cost of living (total and essential, with a 70% fallback when the `Essencial vs. Não Essencial` classification is not populated).
+   - Returns how many months of essential expenses are covered by the emergency reserve.
+2. **Savings Rate & Contribution Capacity:**
+   - Measures the ratio between income, expenses, and average monthly surplus available for new investments.
+3. **Real Return vs. IPCA:**
+   - Compares cumulative nominal portfolio return against cumulative inflation (IPCA) and CDI to measure real purchasing-power gains.
+4. **Rebalancing & Target Allocation:**
+   - Highlights percentage deviations from target allocation weights per asset class.
 
 ---
 
-## 2. Processamento Assíncrono em Segundo Plano
+## 2. Asynchronous Background Processing
 
-- **Serviço:** `src/services/async_tasks.py`
-- **Componente de UI:** `src/components/status_banner.py`
+- **Service:** `src/services/async_tasks.py`
+- **UI Component:** `src/components/status_banner.py`
 
 ### 2.1 Background Worker (`async_tasks.py`)
-Para evitar que operações pesadas (cálculo de série histórica TWR, carga de cotações via `yfinance` ou sincronizações extensas) congelem a navegação do Streamlit:
-- Mantém um registro global de tarefas em memória (`_TASKS`) protegido por `threading.Lock()`.
-- Expõe controle de estado thread-safe: `get_task_state`, `is_task_running`, `get_task_result`, `set_task_result`, `clear_task_state` e leitura de logs parciais (`get_task_logs`).
+To prevent heavy operations (TWR historical series calculation, `yfinance` quote loading, or large synchronizations) from freezing Streamlit navigation:
+- Maintains an in-memory global task registry (`_TASKS`) protected by `threading.Lock()`.
+- Exposes thread-safe state controls: `get_task_state`, `is_task_running`, `get_task_result`, `set_task_result`, `clear_task_state`, and partial log streaming (`get_task_logs`).
 
-### 2.2 Banner de Progresso sem Recarga Global (`status_banner.py`)
-O componente `render_async_task_expander` exibe um `st.expander` recolhível enquanto a tarefa estiver ativa:
-- Utiliza `@st.fragment(run_every="2s")` para atualizar apenas o bloco de logs a cada 2 segundos, mantendo o restante da interface totalmente responsiva.
-- Ao detectar a conclusão da tarefa, exibe uma notificação (`st.toast`) e dispara um único `st.rerun()` para atualizar gráficos e tabelas automaticamente.
+### 2.2 Progress Banner Without Full-Page Reload (`status_banner.py`)
+The `render_async_task_expander` component displays a collapsible `st.expander` while a task is active:
+- Uses `@st.fragment(run_every="2s")` to refresh only the log block every 2 seconds, keeping the rest of the interface fully responsive.
+- Upon detecting task completion, displays a notification (`st.toast`) and triggers a single `st.rerun()` to automatically refresh charts and tables.

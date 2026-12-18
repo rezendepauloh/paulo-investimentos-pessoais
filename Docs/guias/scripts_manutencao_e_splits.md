@@ -1,35 +1,36 @@
-# Scripts de Manutenção, Diagnóstico e Splits
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](scripts_manutencao_e_splits.pt-BR.md)
 
-> **Objetivo:** Documentar o propósito e uso dos scripts utilitários localizados no diretório `scripts/`.
+# Maintenance, Diagnostics & Stock Split Scripts
+
+> **Objective:** Document the purpose and usage of utility scripts located in the `scripts/` directory.
 
 ---
 
-## 1. Reconciliação de Splits de Ações (`scripts/auto_ajustar_splits.py`)
+## 1. Stock Split Reconciliation (`scripts/auto_ajustar_splits.py`)
 
-Ajusta o histórico de ordens para refletir desdobramentos oficiais de ações da B3:
+Adjusts the order history to reflect official B3 stock splits and reverse splits:
 
 ```bash
 docker compose exec paulo-investimentos-app python scripts/auto_ajustar_splits.py
 ```
 
-O script:
-- Consulta eventos corporativos de splits e grupamentos no `yfinance`.
-- Ajusta quantidade e preço médio histórico de cada ativo.
-- Gera relatório de auditoria detalhando as alterações.
+The script:
+- Queries corporate split and reverse-split events from `yfinance`.
+- Adjusts historical share quantity and average cost for each asset.
+- Generates an audit report detailing all changes.
 
 ---
 
-## 2. Diagnóstico de Integridade (`scripts/diagnostico.py`)
+## 2. Integrity Diagnostics (`scripts/diagnostico.py`)
 
-Valida o estado das conexões e consistência do banco de dados:
+Validates connection health and database consistency:
 
 ```bash
 docker compose exec paulo-investimentos-app python scripts/diagnostico.py
 ```
 
-Verifica:
-- Conexão e permissões com as planilhas do Google Sheets via API.
-- Integridade do banco SQLite local (`data/investimentos.db`).
-- Disponibilidade da API do Gemini e Yahoo Finance.
-- Presença e formatação de variáveis no `.env`.
-
+Checks:
+- API connectivity and permissions for Google Sheets spreadsheets.
+- Integrity of the local SQLite database (`data/investimentos.db`).
+- Availability of the Gemini API and Yahoo Finance.
+- Presence and formatting of variables in `.env`.

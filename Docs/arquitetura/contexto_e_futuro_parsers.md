@@ -1,65 +1,67 @@
-# Documentação de Contexto e Visão de Futuro — Paulo Investimentos Pessoais
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](contexto_e_futuro_parsers.pt-BR.md)
 
-> **Data de Atualização:** Outubro de 2026  
-> **Status:** Ativo / Em Desenvolvimento Contínuo  
-> **Propósito:** Registro do ecossistema técnico, regras de negócio e planejamento arquitetural para ingestão especializada por instituição financeira.
+# Context Documentation & Future Vision — Paulo Investimentos Pessoais
 
----
-
-## 1. Visão Geral do Sistema
-
-O **Paulo Investimentos Pessoais** é um ecossistema completo para gestão patrimonial, inteligência financeira e controle orçamentário. O sistema integra:
-
-1. **Dashboard & Visualização Financeira (Streamlit + Plotly):**
-   - **Visão Geral:** Saldo patrimonial líquido, distribuição por classe de ativos (Ações BR, FIIs, Stocks/ETFs EUA, Renda Fixa), acompanhamento de metas e fluxo orçamentário recente.
-   - **Desempenho da Carteira:** Cálculo de rentabilidade histórica por cotas (**TWR - Time-Weighted Rate of Return**), splits oficiais e comparativo direto contra benchmarks de mercado (CDI, IPCA, IPCA+6%, Ibovespa, S&P 500).
-   - **Extratos e Lançamentos:** Visualização analítica e filtragem granular de receitas, despesas, aportes e proventos.
-   - **Análise Fundamentalista:** Balanço Patrimonial, DRE e Fluxo de Caixa histórico importados automaticamente via `yfinance` para múltiplos anos/trimestres.
-   - **Consultoria por Inteligência Artificial:** Recomendações didáticas e alocação dinâmica baseada em Markowitz utilizando o **Google Gemini 1.5 Flash**.
-   - **Ingestão Inteligente & Conciliação:** Leitura multimodal de comprovantes (OCR com IA), decodificação de arquivos bancários (.OFX / .CSV), Open Finance (Pluggy) e editor interativo para conferência com detecção em tempo real de duplicidades.
-   - **Configurações & Diagnósticos:** Gerenciamento de credenciais, status de APIs e validação de consistência contábil da base de dados.
-
-2. **Camada de Dados Híbrida (Google Sheets + SQLite Local):**
-   - **Google Sheets:** Fonte da verdade histórica do usuário acessada via API oficial do Google (`gspread`).
-   - **SQLite Local (`data/investimentos.db`):** Cache relacional de alta performance para sincronização incremental (Delta Sync), cotações diárias e histórico de demonstrativos contábeis.
-
-3. **Automação, Infraestrutura & Homelab:**
-   - Contêiner Docker baseado em Debian Bookworm (`python:3.12-slim-bookworm`).
-   - Execução local orquestrada via `docker compose` com suporte a scripts CLI completos para Linux (`./00-iniciar.sh`) e Windows (`00-iniciar.cmd`).
-   - Deploy remoto com 1 clique para servidor Mini PC / Homelab (Dockge).
-
-4. **Qualidade & Garantia de Software:**
-   - Suíte de testes automatizados completa (`tests/`) com `ColoredTestRunner` cobrindo testes unitários de regras financeiras, persistência no SQLite, cálculo de custódia e integração de conciliação ponta a ponta.
+> **Last Updated:** October 2026  
+> **Status:** Active / Continuous Development  
+> **Purpose:** Record of the technical ecosystem, business rules, and architectural planning for specialized per-institution financial ingestion.
 
 ---
 
-## 2. O Desafio Atual da Ingestão de Dados
+## 1. System Overview
 
-Atualmente, o módulo de ingestão (`src/services/ingestion_parser.py`) suporta:
-- Leitura de comprovantes e fotos via **Gemini Multimodal Vision**.
-- Leitura de arquivos `.OFX` via parser estruturado (`ofxtools` com fallback Regex).
-- Leitura genérica de `.CSV` com detecção de delimitadores e mapeamento dinâmico de colunas.
-- Conexão Open Finance via **Pluggy**.
+**Paulo Investimentos Pessoais** is a complete ecosystem for wealth management, financial intelligence, and budget control. The system integrates:
 
-### O Problema Identificado:
-Cada banco comercial, cooperativa ou corretora (Inter, Sicredi, C6, Nubank, XP, Mercado Pago, 99 Pay, Itaú, etc.) possui:
-1. **Convenções de sinais opostas:** Em alguns bancos, compras aparecem com valor negativo (`-150.00`), enquanto em outros faturas de cartão mostram compras com valores positivos e pagamentos como crédito.
-2. **Layouts de colunas heterogêneos em CSV:** Colunas como `Data / Histórico / Lançamento / Saldo / Valor (R$) / Débito / Crédito / Categoria`.
-3. **Padrão de descrições e códigos OFX:** Tags `<MEMO>`, `<NAME>` e códigos `<TRNTYPE>` variam entre instituições financeiras (ex: Pix recebido pode vir como `CREDIT`, `TRANSFER` ou `OTHER`).
-4. **Formatação de prints/comprovantes:** Cada aplicativo possui layout gráfico, fontes e informações específicas (ex: recibos de Pix do Sicredi trazem agência/conta do remetente, enquanto o Nubank prioriza o identificador de ponta a ponta).
+1. **Dashboard & Financial Visualization (Streamlit + Plotly):**
+   - **Overview:** Net worth balance, asset class distribution (Brazilian Stocks, FIIs, US Stocks/ETFs, Fixed Income), goal tracking, and recent budget cash flow.
+   - **Portfolio Performance:** Share-based historical return calculation (**TWR - Time-Weighted Rate of Return**), official splits, and direct comparison against market benchmarks (CDI, IPCA, IPCA+6%, Ibovespa, S&P 500).
+   - **Statements & Entries:** Analytical visualization and granular filtering of income, expenses, contributions, and dividends.
+   - **Fundamental Analysis:** Historical Balance Sheet, Income Statement (DRE), and Cash Flow automatically imported via `yfinance` across multiple years/quarters.
+   - **AI-Powered Advisory:** Didactic recommendations and dynamic Markowitz-based allocation using **Google Gemini 1.5 Flash**.
+   - **Intelligent Ingestion & Reconciliation:** Multimodal receipt reading (AI OCR), bank file decoding (.OFX / .CSV), Open Finance (Pluggy), and interactive review editor with real-time duplicate detection.
+   - **Settings & Diagnostics:** Credential management, API health status, and database accounting consistency validation.
+
+2. **Hybrid Data Layer (Google Sheets + Local SQLite):**
+   - **Google Sheets:** User's historical source of truth accessed via the official Google API (`gspread`).
+   - **Local SQLite (`data/investimentos.db`):** High-performance relational cache for incremental synchronization (Delta Sync), daily quotes, and historical financial statements.
+
+3. **Automation, Infrastructure & Homelab:**
+   - Docker container based on Debian Bookworm (`python:3.12-slim-bookworm`).
+   - Local execution orchestrated via `docker compose` with full CLI launcher scripts for Linux (`./00-iniciar.sh`) and Windows (`00-iniciar.cmd`).
+   - One-click remote deployment to a Mini PC / Homelab server (Dockge).
+
+4. **Quality & Software Assurance:**
+   - Comprehensive automated test suite (`tests/`) with `ColoredTestRunner` covering unit tests for financial rules, SQLite persistence, holdings calculation, and end-to-end reconciliation integration.
 
 ---
 
-## 3. Visão de Futuro: Arquitetura de Parsers Dedicados por Instituição Financeira
+## 2. The Current Data Ingestion Challenge
 
-Para alcançar uma experiência **100% precisa, sem falhas de interpretação e perfeitamente adaptada à realidade do usuário**, a evolução da ingestão seguirá o **Padrão Strategy / Dispatcher por Instituição**.
+Currently, the ingestion module (`src/services/ingestion_parser.py`) supports:
+- Reading receipts and photos via **Gemini Multimodal Vision**.
+- Reading `.OFX` files via a structured parser (`ofxtools` with Regex fallback).
+- Generic `.CSV` reading with delimiter detection and dynamic column mapping.
+- Open Finance connection via **Pluggy**.
 
-### 3.1. Experiência de Uso (UI no Streamlit)
+### The Identified Problem:
+Each commercial bank, credit union, or brokerage (Inter, Sicredi, C6, Nubank, XP, Mercado Pago, 99 Pay, Itaú, etc.) has:
+1. **Opposite sign conventions:** In some banks, purchases appear as negative values (`-150.00`), whereas in other credit card statements purchases are positive and payments appear as credits.
+2. **Heterogeneous CSV column layouts:** Columns such as `Data / Histórico / Lançamento / Saldo / Valor (R$) / Débito / Crédito / Categoria`.
+3. **OFX description patterns and codes:** `<MEMO>`, `<NAME>` tags and `<TRNTYPE>` codes vary across financial institutions (e.g., an incoming Pix may arrive as `CREDIT`, `TRANSFER`, or `OTHER`).
+4. **Screenshot/receipt formatting:** Each app has its own visual layout, fonts, and specific fields (e.g., Sicredi Pix receipts include sender branch/account, whereas Nubank prioritizes the end-to-end identifier).
 
-Na aba de **Ingestão Inteligente e Conciliação de Gastos**:
-1. Antes de realizar o upload de arquivos ou imagens, o usuário terá um seletor visual:
+---
+
+## 3. Future Vision: Dedicated Per-Institution Parser Architecture
+
+To achieve a **100% accurate, error-free experience tailored to the user's reality**, ingestion follows the **Strategy / Per-Institution Dispatcher Pattern**.
+
+### 3.1. User Experience (Streamlit UI)
+
+In the **Intelligent Ingestion & Expense Reconciliation** tab:
+1. Before uploading files or images, the user sees a visual selector:
    ```text
-   [ Selecione a Instituição Financeira / Origem ]
+   [ Select Financial Institution / Source ]
    ┌────────────────────────────────────────────────────────┐
    │ 🏦 Sicredi                                           ▼ │
    │   - 🏦 Banco Inter                                     │
@@ -68,74 +70,72 @@ Na aba de **Ingestão Inteligente e Conciliação de Gastos**:
    │   - 🟡 XP Investimentos                                │
    │   - 🟢 Mercado Pago                                    │
    │   - 🟠 99 Pay                                          │
-   │   - 🏛️ Outro / Genérico (Auto-Detecção)                │
+   │   - 🏛️ Other / Generic (Auto-Detection)                │
    └────────────────────────────────────────────────────────┘
    ```
-2. Após selecionar o banco, o sistema exibe orientações específicas daquela instituição (ex: *"Dica: No Sicredi Internet Banking, exporte o extrato no formato .OFX ou .CSV de Conta Corrente"*).
-3. O seletor despacha a interpretação para a **função dedicada (`def`)** exclusiva daquela instituição, garantindo:
-   - Sanitização de valores e tratamento de sinal exato.
-   - Normalização automática das contas de crédito/débito (`Conta debitada = 'Sicredi'`).
-   - Identificação precisa de taxas, juros sobre capital, cashback, estornos e transferências entre contas próprias.
+2. After selecting a bank, the system displays institution-specific guidance (e.g., *"Tip: In Sicredi Internet Banking, export the checking account statement in .OFX or .CSV format"*).
+3. The selector dispatches parsing to the **dedicated function (`def`)** for that institution, ensuring:
+   - Value sanitization and exact sign handling.
+   - Automatic normalization of credit/debit accounts (`Conta debitada = 'Sicredi'`).
+   - Accurate identification of fees, interest on equity, cashback, refunds, and internal transfers between own accounts.
 
-### 3.2. Mapeamento dos Parsers Dedicados Planejados
+### 3.2. Planned Dedicated Parsers Layout
 
-A pasta `src/services/` passará a contar com submódulos organizados para cada instituição:
+The `src/services/` folder contains organized submodules for each institution:
 
 ```text
 src/services/parsers/
-├── __init__.py                # Dispatcher unificado (registry de bancos)
-├── base_parser.py             # Classe/Interface base padronizando DataFrame de saída
+├── __init__.py                # Unified dispatcher (bank registry)
+├── base_parser.py             # Base class/interface standardizing the output DataFrame
 ├── inter_parser.py            # def parse_inter_csv / parse_inter_ofx / parse_inter_receipt
 ├── sicredi_parser.py          # def parse_sicredi_csv / parse_sicredi_ofx / parse_sicredi_receipt
 ├── c6_parser.py               # def parse_c6_csv / parse_c6_ofx
 ├── nubank_parser.py           # def parse_nubank_csv / parse_nubank_ofx
-├── xp_parser.py               # def parse_xp_csv (notas de corretagem e proventos)
+├── xp_parser.py               # def parse_xp_csv (brokerage notes and dividends)
 ├── mercadopago_parser.py      # def parse_mercadopago_csv / receipts
 ├── pay99_parser.py            # def parse_99pay_csv / receipts
-└── generic_parser.py          # Fallback com heurística e OCR universal
+└── generic_parser.py          # Fallback with heuristics and universal OCR
 ```
 
-### 3.3. Particularidades Previstas por Banco / Fintech
+### 3.3. Known Bank / Fintech Specifics
 
-| Instituição | Formatos Chave | Particularidades Conhecidas |
+| Institution | Key Formats | Known Specifics |
 | :--- | :--- | :--- |
-| **Sicredi** | `.ofx`, `.csv`, comprovantes Pix | Delimitador `;` no CSV, codificação ANSI/Windows-1252, descrições com prefixos `PIX ENVIADO`, `PIX RECEBIDO`, `COMPRA CARTAO DEB`. |
-| **Banco Inter** | `.ofx`, `.csv`, faturas de cartão | Extratos de conta corrente e de investimentos separados; suporte a identificação de proventos e rendimentos em conta. |
-| **C6 Bank** | `.csv`, faturas | Faturas em PDF/CSV com discriminação de parcelas `(01/10)`, conversão de compras internacionais em dólares. |
-| **Nubank** | `.csv`, `.ofx` | CSV padronizado em UTF-8 com colunas `date`, `category`, `title`, `amount`; valores positivos no extrato de cartão representam pagamentos/estornos. |
-| **XP Investimentos** | `.csv`, `.xlsx` | Extrato de conta digital vs. extrato de custódia e notas de corretagem (B3). |
-| **Mercado Pago** | `.csv`, prints de app | CSV detalhado com taxas de serviço, repasses e rendimento automático de saldo. |
-| **99 Pay** | `.csv`, comprovantes de saldo | Bonificação diária de CDI e pagamentos de boletos. |
+| **Sicredi** | `.ofx`, `.csv`, Pix receipts | `;` CSV delimiter, ANSI/Windows-1252 encoding, descriptions prefixed with `PIX ENVIADO`, `PIX RECEBIDO`, `COMPRA CARTAO DEB`. |
+| **Banco Inter** | `.ofx`, `.csv`, card statements | Separate checking account and investment statements; supports identifying dividends and account yields. |
+| **C6 Bank** | `.csv`, statements | PDF/CSV statements with installment breakdown `(01/10)` and USD conversion for international purchases. |
+| **Nubank** | `.csv`, `.ofx` | Standardized UTF-8 CSV with `date`, `category`, `title`, `amount` columns; positive values on card statements represent payments/refunds. |
+| **XP Investimentos** | `.csv`, `.xlsx` | Digital account statement vs. custody statement and B3 brokerage notes. |
+| **Mercado Pago** | `.csv`, app screenshots | Detailed CSV with service fees, payouts, and automatic balance yield. |
+| **99 Pay** | `.csv`, balance receipts | Daily CDI yield bonuses and bill (boleto) payments. |
 
 ---
 
-## 4. Status de Implementação e Roadmap
+## 4. Implementation Status & Roadmap
 
-### 4.1. Status Atual (Concluído ✅)
-- [x] **Arquitetura Base**: Implementado `src/services/parsers/base_parser.py` e contrato `BaseBankParser`.
-- [x] **Dispatcher Central**: Implementado `src/services/parsers/__init__.py` com `parse_bank_file()`, registry central e fallback seguro para `GenericBankParser`.
-- [x] **UI com Seleção Visual e Dicas Contextuais**: Adicionado seletor de instituição bancária com caixas de orientações dinâmicas em `src/tabs/importar_gastos.py`.
-- [x] **Parsers Consolidados Prontos**:
-  - `SicrediParser` (`src/services/parsers/sicredi_parser.py`): Delimitador `;`, codificação latin-1/windows-1252, sanitização de prefixos operacionais (`PIX ENVIADO`, `COMPRA CARTAO DEB`), normalização automática de Conta = 'Sicredi'.
-  - `NubankParser` (`src/services/parsers/nubank_parser.py`): Suporte a extratos de fatura de cartão (`date`, `category`, `title`, `amount`), inversão de sinal para pagamentos/estornos e Conta = 'Nubank'.
-  - `InterParser` (`src/services/parsers/inter_parser.py`): Extratos CSV e OFX com atribuição para Banco Inter.
-  - `GenericBankParser` (`src/services/parsers/generic_parser.py`): Fallback universal inteligente com regex e IA.
-- [x] **Módulos Estruturais Prontos (Esqueleto para evolução gradativa)**:
+### 4.1. Current Status (Completed ✅)
+- [x] **Base Architecture**: Implemented `src/services/parsers/base_parser.py` and the `BaseBankParser` contract.
+- [x] **Central Dispatcher**: Implemented `src/services/parsers/__init__.py` with `parse_bank_file()`, central registry, and safe fallback to `GenericBankParser`.
+- [x] **UI with Visual Selector & Contextual Tips**: Added bank institution selector with dynamic tip boxes in `src/tabs/importar_gastos.py`.
+- [x] **Consolidated Production Parsers**:
+  - `SicrediParser` (`src/services/parsers/sicredi_parser.py`): `;` delimiter, latin-1/windows-1252 encoding, operational prefix sanitization (`PIX ENVIADO`, `COMPRA CARTAO DEB`), automatic normalization to Account = 'Sicredi'.
+  - `NubankParser` (`src/services/parsers/nubank_parser.py`): Support for credit card statements (`date`, `category`, `title`, `amount`), sign inversion for payments/refunds, and Account = 'Nubank'.
+  - `InterParser` (`src/services/parsers/inter_parser.py`): CSV and OFX statements mapped to Banco Inter.
+  - `GenericBankParser` (`src/services/parsers/generic_parser.py`): Smart universal fallback using regex and AI.
+- [x] **Structural Modules Ready (Skeleton for gradual evolution)**:
   - `C6BankParser` (`src/services/parsers/c6_parser.py`)
   - `XPParser` (`src/services/parsers/xp_parser.py`)
   - `MercadoPagoParser` (`src/services/parsers/mercadopago_parser.py`)
   - `Pay99Parser` (`src/services/parsers/pay99_parser.py`)
-- [x] **Carregamento Assíncrono & Accordion de Logs (Padrão Bancada)**:
-  - Implementado `src/services/async_tasks.py` para execução não-bloqueante em background thread com tracking de logs e tempo.
-  - Criado `src/components/status_banner.py` (`render_async_task_expander`) com auto-refresh suave a cada 2s via `@st.fragment` e notificação `st.toast` ao concluir.
-  - Sincronização de Google Sheets na Sidebar e reconstrução pesada de rentabilidade histórica (10 anos / BCB) desacopladas da abertura inicial, permitindo uso 100% imediato e responsivo da Visão Geral e demais abas.
+- [x] **Asynchronous Loading & Log Accordion (Workbench Pattern)**:
+  - Implemented `src/services/async_tasks.py` for non-blocking background thread execution with log and elapsed-time tracking.
+  - Created `src/components/status_banner.py` (`render_async_task_expander`) with smooth 2s auto-refresh via `@st.fragment` and `st.toast` completion notification.
+  - Sidebar Google Sheets sync and heavy historical return reconstruction (10 years / BCB) decoupled from initial startup, enabling 100% immediate and responsive access to Overview and all other tabs.
 
-### 4.2. Próximos Passos de Evolução Gradativa
-1. **Faturas Parceladas C6 Bank**:
-   - Tratamento detalhado de parcelas em texto `(01/10)` e conversão de cotação de compras internacionais em dólar.
-2. **Extratos de Proventos e Corretagem XP**:
-   - Roteamento inteligente de notas de corretagem B3 e proventos creditados direto para a tabela `dividendos`.
-3. **Prompts Especializados de OCR Multimodal (Gemini Vision)**:
-   - Injeção de instruções contextuais específicas no prompt da IA conforme o banco selecionado na aba de comprovantes.
-
-
+### 4.2. Next Steps for Gradual Evolution
+1. **C6 Bank Installment Statements**:
+   - Detailed parsing of text installments `(01/10)` and USD exchange rate conversion for international purchases.
+2. **XP Dividends & Brokerage Statements**:
+   - Smart routing of B3 brokerage notes and credited dividends directly into the `dividendos` table.
+3. **Specialized Multimodal OCR Prompts (Gemini Vision)**:
+   - Injection of bank-specific contextual instructions into the AI prompt based on the institution selected in the receipts tab.

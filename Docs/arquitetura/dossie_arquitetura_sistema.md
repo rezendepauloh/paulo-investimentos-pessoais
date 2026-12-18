@@ -1,57 +1,59 @@
-# Paulo Investimentos Pessoais — Dossiê de Contexto Global da Arquitetura
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](dossie_arquitetura_sistema.pt-BR.md)
 
-> **Data de Atualização:** Novembro de 2026  
-> **Status:** Ativo / Produção Pessoal  
-> **Objetivo:** Ponto de restauração, alinhamento técnico e entendimento global do ecossistema Paulo Investimentos Pessoais.
+# Paulo Investimentos Pessoais — Global Architecture Context Dossier
+
+> **Last Updated:** November 2026  
+> **Status:** Active / Personal Production  
+> **Objective:** Restore point, technical alignment, and global understanding of the Paulo Investimentos Pessoais ecosystem.
 >
-> 📌 *O mapa de navegação e índice mestre de documentação encontra-se em [Docs/README.md](../README.md).*
+> 📌 *The navigation map and master documentation index can be found at [Docs/README.md](../README.md).*
 
 ---
 
-## 1. Visão Geral do Sistema
+## 1. System Overview
 
-O **Paulo Investimentos Pessoais** é um ecossistema completo para gestão patrimonial, inteligência financeira, acompanhamento de custódia e controle orçamentário.
+**Paulo Investimentos Pessoais** is a complete ecosystem for wealth management, financial intelligence, holdings tracking, and budget control.
 
-- **Propósito:** Oferecer visibilidade patrimonial consolidada (Ações Brasil, FIIs, Stocks/ETFs EUA, Renda Fixa), acompanhamento em tempo real contra benchmarks de mercado (**CDI, IPCA, Ibovespa, S&P 500**), gestão orçamentária granular e conciliação bancária inteligente com suporte a IA generativa.
-- **Princípios Arquiteturais:**
-  1. **Velocidade & Responsividade:** Cache relacional local SQLite para consultas instantâneas e visualizações fluidas no Streamlit/Plotly sem sobrecarga de requisições de rede.
-  2. **Fonte da Verdade Desacoplada:** Planilhas do Google Sheets mantêm o histórico perene e editável pelo usuário, integradas via Delta Sync incremental.
-  3. **Resiliência de Ingestão:** Dispatchers específicos por instituição financeira para tratar peculiaridades de sinais (+/-), layouts e tags OFX/CSV.
-  4. **Execução Containerizada:** Ambiente 100% reprodutível via Docker Compose sem dependência de dependências locais na máquina host.
+- **Purpose:** Deliver consolidated wealth visibility (Brazilian Stocks, FIIs, US Stocks/ETFs, Fixed Income), real-time tracking against market benchmarks (**CDI, IPCA, Ibovespa, S&P 500**), granular budget management, and intelligent bank reconciliation backed by generative AI.
+- **Architectural Principles:**
+  1. **Speed & Responsiveness:** Local SQLite relational cache for instant queries and fluid Streamlit/Plotly visualizations without network request overhead.
+  2. **Decoupled Source of Truth:** Google Sheets spreadsheets maintain durable, user-editable history, integrated via incremental Delta Sync.
+  3. **Ingestion Resilience:** Institution-specific dispatchers to handle sign conventions (+/-), layouts, and OFX/CSV tags.
+  4. **Containerized Execution:** 100% reproducible environment via Docker Compose with zero local host dependency requirements.
 
 ---
 
-## 2. Topologia de Infraestrutura & Contêineres
+## 2. Infrastructure & Container Topology
 
-O ecossistema é orquestrado via **Docker Compose**:
+The ecosystem is orchestrated via **Docker Compose**:
 
 ```mermaid
 flowchart TD
-    subgraph Host ["Máquina Host (WSL2 / Linux / Windows)"]
-        Browser["Navegador Web<br/>(Porta 8502)"]
+    subgraph Host ["Host Machine (WSL2 / Linux / Windows)"]
+        Browser["Web Browser<br/>(Port 8502)"]
         Script["00-iniciar.sh / 00-iniciar.cmd"]
     end
 
-    subgraph DockerNet ["Rede Docker Interna (bridge)"]
-        subgraph AppContainer ["Contêiner: paulo-investimentos-app"]
+    subgraph DockerNet ["Internal Docker Network (bridge)"]
+        subgraph AppContainer ["Container: paulo-investimentos-app"]
             Streamlit["Streamlit UI (dashboard.py)"]
             DataLoader["Data Loader & Delta Sync"]
-            Analytics["Motor de Rentabilidade (TWR)"]
-            Parsers["Parsers Dedicados por Instituição"]
-            Gemini["Google Gemini (Vision OCR & Alocação)"]
+            Analytics["Performance Engine (TWR)"]
+            Parsers["Dedicated Institution Parsers"]
+            Gemini["Google Gemini (Vision OCR & Allocation)"]
         end
 
-        subgraph LocalData ["Persistência Local (data/)"]
+        subgraph LocalData ["Local Persistence (data/)"]
             SQLiteDB[("SQLite: investimentos.db / financas.db")]
             Creds["credentials.json"]
         end
     end
 
-    subgraph ExternalServices ["Serviços Externos / Nuvem"]
+    subgraph ExternalServices ["External / Cloud Services"]
         GSheets["Google Sheets API (gspread)"]
         YFinance["Yahoo Finance API"]
         Pluggy["Pluggy Open Finance API"]
-        BCB["Banco Central / APIs de Benchmarks"]
+        BCB["Central Bank / Benchmark APIs"]
     end
 
     Browser -->|HTTP :8502| Streamlit
@@ -66,17 +68,16 @@ flowchart TD
 
 ---
 
-## 3. Módulos e Componentes do Sistema
+## 3. System Modules & Components
 
 1. **Dashboard & UI (`dashboard.py`, `src/components/`, `src/tabs/`):**
-   - Streamlit reativo com navegação via drawer popover flutuante e URL query parameters (`?tab=...&subtab=...`).
-   - Módulos de Visão Geral, Desempenho, Extratos, Fundamentalista, Consultoria com IA, Importação de Gastos, Editor de Planilhas e Configurações.
-2. **Serviços de Negócio (`src/services/`):**
-   - `analytics.py`: Rentabilidade ponderada pelo tempo (**TWR**), normalização de cotações, splits e cálculo de custódia.
-   - `data_loader.py`: Sanitização e sincronização bidirecional entre Google Sheets e SQLite.
-   - `deduplication.py`: Assinaturas digitais SHA-256 e detecção de lançamentos duplicados.
-   - `ai_allocator.py`: Sugestões de rebalanceamento via Gemini API com base em modelos de alocação de ativos.
-   - `ingestion_parser.py` e `src/services/parsers/`: Ingestão multimodal e bancária estruturada.
-3. **Persistência (`src/database/db_manager.py`):**
-   - Criação automática de tabelas, índices e controle transacional local para histórico de ordens, orçamentos, proventos e cotações.
-
+   - Reactive Streamlit UI with floating popover drawer navigation and URL query parameters (`?tab=...&subtab=...`).
+   - Modules for Overview, Performance, Statements, Fundamental Analysis, AI Advisory, Expense Import, Spreadsheet Editor, and Settings.
+2. **Business Services (`src/services/`):**
+   - `analytics.py`: Time-Weighted Rate of Return (**TWR**), quote normalization, splits, and holdings calculation.
+   - `data_loader.py`: Sanitization and bidirectional synchronization between Google Sheets and SQLite.
+   - `deduplication.py`: SHA-256 digital signatures and duplicate entry detection.
+   - `ai_allocator.py`: Rebalancing suggestions via the Gemini API based on asset allocation models.
+   - `ingestion_parser.py` and `src/services/parsers/`: Multimodal and structured bank ingestion.
+3. **Persistence (`src/database/db_manager.py`):**
+   - Automatic table creation, indexing, and local transactional control for order history, budgets, dividends, and quotes.

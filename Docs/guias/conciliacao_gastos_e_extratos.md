@@ -1,28 +1,29 @@
-# Guia de Conciliação e Ingestão de Gastos
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](conciliacao_gastos_e_extratos.pt-BR.md)
 
-> **Objetivo:** Instruções operacionais para importar extratos, conciliar faturas de cartão e processar comprovantes na interface do Streamlit.
+# Expense Reconciliation & Ingestion Guide
+
+> **Objective:** Operational instructions for importing bank statements, reconciling credit card bills, and processing receipts in the Streamlit interface.
 
 ---
 
-## 1. Acesso à Aba de Importação
+## 1. Accessing the Import Tab
 
-Acesse diretamente pelo navegador através da URL:
+Navigate directly in your browser to:
 ```text
 http://localhost:8502/?tab=importar_gastos
 ```
 
-A aba é dividida em três submenus:
-1. **📸 Comprovantes (OCR com Gemini Vision):** Upload de capturas de tela e fotos de comprovantes Pix, boletos ou recibos. O Gemini Vision extrai data, valor, favorecido e sugere categoria.
-2. **📁 Arquivos de Extrato (.OFX / .CSV):** Upload de arquivos bancários estruturados.
-3. **🌐 Open Finance (Pluggy):** Sincronização direta de transações bancárias.
+The tab is divided into three submenus:
+1. **📸 Receipts (Gemini Vision OCR):** Upload screenshots and photos of Pix receipts, bills (boletos), or payment slips. Gemini Vision extracts date, amount, payee, and suggests a category.
+2. **📁 Statement Files (.OFX / .CSV):** Upload structured bank files.
+3. **🌐 Open Finance (Pluggy):** Direct synchronization of bank transactions.
 
 ---
 
-## 2. Fluxo de Importação por Extrato Bancário
+## 2. Bank Statement Import Flow
 
-1. Selecione a **Instituição Financeira** (ex: *Sicredi, Inter, C6, Nubank, 99 Pay, Cartões de Loja*).
-2. Faça o upload do arquivo `.ofx` ou `.csv`.
-3. O parser dedicado processa os sinais e nomes das colunas, exibindo a tabela na grade interativa (`st.data_editor`).
-4. **Verificação de Duplicatas:** Transações que já constam no banco de dados local ou na planilha são sinalizadas automaticamente para evitar lançamentos duplicados.
-5. Revise categorias, contas e clique em **Confirmar e Gravar Lançamentos**.
-
+1. Select the **Financial Institution** (e.g., *Sicredi, Inter, C6, Nubank, 99 Pay, Store Cards*).
+2. Upload the `.ofx` or `.csv` file.
+3. The dedicated parser normalizes signs and column names, displaying the table in the interactive grid (`st.data_editor`).
+4. **Duplicate Check:** Transactions already present in the local database or spreadsheet are automatically flagged to prevent duplicate entries.
+5. Review categories and accounts, then click **Confirm and Save Entries**.

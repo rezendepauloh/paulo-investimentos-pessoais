@@ -1,66 +1,68 @@
-# 🔒 Arquitetura de Segurança (Fail-Closed & Hardening)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](seguranca_fail_closed_e_hardening.pt-BR.md)
+
+# 🔒 Security Architecture (Fail-Closed & Hardening)
 
 <!-- doc-ref: src/utils/security.py::hash_password_pbkdf2 -->
 <!-- doc-ref: src/utils/security.py::redact_secrets -->
 <!-- doc-ref: src/utils/logger.py::SecretRedactingFilter -->
 
-> **Objetivo:** Documentar as camadas de defesa, autenticação, sanitização e auditoria automatizada implementadas em `src/utils/security.py` e no gate de inicialização do `dashboard.py`.
+> **Objective:** Document the defense layers, authentication, sanitization, and automated auditing implemented in `src/utils/security.py` and the `dashboard.py` startup gate.
 
 ---
 
-## 1. Princípio Fail-Closed
+## 1. Fail-Closed Principle
 
-A aplicação adota postura **Fail-Closed** por padrão: quando `REQUIRE_AUTH=true`, o painel **bloqueia a inicialização** (`st.stop()`) caso as credenciais obrigatórias não estejam configuradas corretamente no ambiente.
+The application enforces a **Fail-Closed** posture by default: when `REQUIRE_AUTH=true`, the dashboard **blocks startup** (`st.stop()`) if mandatory credentials are not properly configured in the environment.
 
-### Variáveis Críticas (`.env` com `chmod 600`)
-- `REQUIRE_AUTH`: Ativa a barreira de autenticação (`true` recomendado em produção).
-- `DASHBOARD_AUTH_PASSWORD_HASH`: Hash PBKDF2 da senha de acesso (gerado via `hash_password_pbkdf2`).
-- `DASHBOARD_SESSION_SECRET`: Segredo HMAC com no mínimo 16 caracteres (recomendado >= 32).
-- `ALLOWED_HOSTS`: Whitelist de Host Headers permitidos (padrão: `localhost,127.0.0.1`).
-- `BIND_ADDRESS`: Interface de bind do container Docker (padrão restrito a `127.0.0.1`).
+### Critical Variables (`.env` with `chmod 600`)
+- `REQUIRE_AUTH`: Enables the authentication barrier (`true` recommended in production).
+- `DASHBOARD_AUTH_PASSWORD_HASH`: PBKDF2 hash of the access password (generated via `hash_password_pbkdf2`).
+- `DASHBOARD_SESSION_SECRET`: HMAC secret with at least 16 characters (recommended >= 32).
+- `ALLOWED_HOSTS`: Whitelist of allowed Host Headers (default: `localhost,127.0.0.1`).
+- `BIND_ADDRESS`: Docker container bind interface (default restricted to `127.0.0.1`).
 
 ---
 
-## 2. Gate de Segurança no `dashboard.py` (`_enforce_security_gate`)
+## 2. Security Gate in `dashboard.py` (`_enforce_security_gate`)
 
-Antes de renderizar qualquer dado financeiro, o `dashboard.py` executa a cadeia de validação:
+Before rendering any financial data, `dashboard.py` executes the validation chain:
 
 ```mermaid
 flowchart TD
-    A["Requisição WebUI"] --> B{"Host Header na\nALLOWED_HOSTS?"}
-    B -- Não --> B1["403 Forbidden (st.stop)"]
-    B -- Sim --> C{"validate_runtime_security_config()\nOK?"}
-    C -- Não --> C1["Bloqueio Fail-Closed (st.stop)"]
-    C -- Sim --> D{"REQUIRE_AUTH=true?"}
-    D -- Não --> G["Libera Painel"]
-    D -- Sim --> E{"Token HMAC válido\n(session_state / cookie)?"}
-    E -- Sim --> G
-    E -- Não --> F["Formulário de Login\n(AuthService + Rate Limit)"]
+    A["WebUI Request"] --> B{"Host Header in\nALLOWED_HOSTS?"}
+    B -- No --> B1["403 Forbidden (st.stop)"]
+    B -- Yes --> C{"validate_runtime_security_config()\nOK?"}
+    C -- No --> C1["Fail-Closed Block (st.stop)"]
+    C -- Yes --> D{"REQUIRE_AUTH=true?"}
+    D -- No --> G["Allow Dashboard"]
+    D -- Yes --> E{"Valid HMAC Token\n(session_state / cookie)?"}
+    E -- Yes --> G
+    E -- No --> F["Login Form\n(AuthService + Rate Limit)"]
 ```
 
-- **Sessão Assinada:** Tokens HMAC com expiração persistidos em `st.session_state` e sincronizados no cookie `paulo_inv_session` (`SameSite=Lax`).
-- **Rate Limiting:** Proteção contra força bruta com respostas semânticas `401` (credencial inválida) e `429` (excesso de tentativas).
+- **Signed Session:** Expiring HMAC tokens persisted in `st.session_state` and synchronized in the `paulo_inv_session` cookie (`SameSite=Lax`).
+- **Rate Limiting:** Brute-force protection with semantic responses `401` (invalid credentials) and `429` (too many attempts).
 
 ---
 
-## 3. Controles de Sanitização e Defesa em Profundidade
+## 3. Sanitization Controls & Defense in Depth
 
-Implementados em `src/utils/security.py` e `src/utils/logger.py`:
+Implemented in `src/utils/security.py` and `src/utils/logger.py`:
 
-| Camada | Controle Implementado |
+| Layer | Implemented Control |
 | :--- | :--- |
-| **SQL Injection** | Whitelists estritas de identificadores SQL (tabelas e colunas) antes de qualquer consulta dinâmica |
-| **Tickers & Sheets** | Validação de formatos permitidos para tickers de ativos e Spreadsheet IDs do Google Sheets |
-| **XSS / HTML** | `sanitize_html` para neutralização de marcações inseguras antes da renderização |
-| **Formula Injection** | `sanitize_spreadsheet_cell` para neutralizar células iniciadas com `=`, `+`, `-`, `@` antes de exportar/gravar em planilhas |
-| **XXE / Zip-Bomb / DoS** | Limites de tamanho e proteção de parsing XML/OFX e arquivos compactados |
-| **Vazamento em Logs** | Filtro `redact_secrets` acoplado ao logger rotativo centralizado para mascarar tokens, senhas e chaves de API |
-| **Container Hardening** | Usuário não-root (`appuser`), `no-new-privileges:true`, `cap_drop: [ALL]` e volumes de código montados em modo `:ro` |
+| **SQL Injection** | Strict whitelists of SQL identifiers (tables and columns) before any dynamic query |
+| **Tickers & Sheets** | Validation of allowed formats for asset tickers and Google Sheets Spreadsheet IDs |
+| **XSS / HTML** | `sanitize_html` to neutralize unsafe markup before rendering |
+| **Formula Injection** | `sanitize_spreadsheet_cell` to neutralize cells starting with `=`, `+`, `-`, `@` before exporting/writing to spreadsheets |
+| **XXE / Zip-Bomb / DoS** | Size limits and hardened parsing for XML/OFX and compressed archives |
+| **Log Leakage** | `redact_secrets` filter attached to the centralized rotating logger to mask tokens, passwords, and API keys |
+| **Container Hardening** | Non-root user (`appuser`), `no-new-privileges:true`, `cap_drop: [ALL]`, and code volumes mounted read-only (`:ro`) |
 
 ---
 
-## 4. Auditoria Automatizada
+## 4. Automated Auditing
 
-A conformidade de segurança é verificada continuamente pela suíte de testes:
-- **`tests/unit/test_security.py`**: Valida PBKDF2, HMAC, rate limiting (`401`/`429`), whitelists, anti-XSS, anti-Formula Injection, anti-XXE, anti-Zip-Bomb e redação de segredos.
-- **`tests/integration/test_security_audit.py`**: Executa varredura de segredos em arquivos rastreados (`git ls-files`), valida comportamento Fail-Closed dos scripts operacionais e checa permissões de segurança.
+Security compliance is continuously verified by the test suite:
+- **`tests/unit/test_security.py`**: Validates PBKDF2, HMAC, rate limiting (`401`/`429`), whitelists, anti-XSS, anti-Formula Injection, anti-XXE, anti-Zip-Bomb, and secret redaction.
+- **`tests/integration/test_security_audit.py`**: Runs secret scanning across tracked files (`git ls-files`), validates Fail-Closed behavior of operational scripts, and checks security file permissions.

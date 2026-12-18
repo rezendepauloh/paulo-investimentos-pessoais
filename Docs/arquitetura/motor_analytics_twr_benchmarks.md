@@ -1,40 +1,41 @@
-# Motor de Analytics: TWR, Benchmarks e Custódia
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](motor_analytics_twr_benchmarks.pt-BR.md)
+
+# Analytics Engine: TWR, Benchmarks, and Holdings
 
 <!-- doc-ref: src/services/analytics.py::calculate_portfolio_holdings -->
 <!-- doc-ref: src/services/analytics.py::normalize_ticker -->
 
-> **Objetivo:** Documentar as fórmulas, bibliotecas financeiras e metodologias de cálculo de desempenho patrimonial aplicadas em `src/services/analytics.py`.
+> **Objective:** Document the formulas, financial libraries, and wealth performance calculation methodologies implemented in `src/services/analytics.py`.
 
 ---
 
 ## 1. Time-Weighted Rate of Return (TWR)
 
-Para avaliar a real performance da carteira sem distorções causadas por grandes aportes ou retiradas de capital, o sistema emprega a metodologia **TWR (Cálculo por Cotas)**:
+To evaluate true portfolio performance without distortions caused by large capital inflows or withdrawals, the system uses the **TWR (Share-Based Return)** methodology:
 
 $$R_{TWR} = \prod_{t=1}^{n} (1 + R_t) - 1$$
 
-Onde:
+Where:
 - $R_t = \frac{V_t - (V_{t-1} + C_t)}{V_{t-1} + C_t}$
-- $V_t$: Valor da carteira no fechamento do dia $t$.
-- $C_t$: Fluxo de caixa líquido (aportes menos retiradas) no dia $t$.
+- $V_t$: Portfolio value at the close of day $t$.
+- $C_t$: Net cash flow (contributions minus withdrawals) on day $t$.
 
-Isso garante que a rentabilidade reflita estritamente as decisões de alocação de ativos e variações de mercado.
-
----
-
-## 2. Ajuste Oficial de Splits e Grupamentos
-
-O motor reconcilia desdobramentos (*splits*) e grupamentos de ações e fundos imobiliários:
-- Cotações históricas são ajustadas via `yfinance`.
-- O script auxiliar `scripts/auto_ajustar_splits.py` valida e reconcilia o volume de cotas em carteira para evitar distorções de preço médio e rentabilidade acumulada.
+This ensures that returns strictly reflect asset allocation decisions and market movements.
 
 ---
 
-## 3. Integração com Benchmarks de Mercado
+## 2. Official Splits & Reverse Splits Adjustment
 
-O painel compara a curva da carteira contra 4 referências oficiais:
-1. **CDI Acumulado:** Coletado via API do Banco Central do Brasil (SGS - Sistema Gerenciador de Séries Temporais).
-2. **IPCA & IPCA + 6% a.a.:** Inflação oficial para aferição de ganho real de capital.
-3. **Ibovespa (`^BVSP`):** Principal índice acionário brasileiro.
-4. **S&P 500 (`^GSPC`):** Principal benchmark do mercado global e ações americanas.
+The engine reconciles stock and REIT (FII) splits and reverse splits:
+- Historical quotes are adjusted via `yfinance`.
+- The helper script `scripts/auto_ajustar_splits.py` validates and reconciles held share quantities to prevent distortions in average cost and cumulative return.
 
+---
+
+## 3. Market Benchmarks Integration
+
+The dashboard compares the portfolio equity curve against 4 official references:
+1. **Cumulative CDI:** Fetched via the Central Bank of Brazil API (SGS - Time Series Management System).
+2. **IPCA & IPCA + 6% p.a.:** Official inflation index for measuring real capital gains.
+3. **Ibovespa (`^BVSP`):** Main Brazilian equities index.
+4. **S&P 500 (`^GSPC`):** Primary global and US equities benchmark.

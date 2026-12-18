@@ -1,4 +1,6 @@
-# 📈 Paulo Investimentos Pessoais — Plataforma Financeira & Inteligência Patrimonial
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](README.pt-BR.md)
+
+# 📈 Paulo Investimentos Pessoais — Financial Platform & Wealth Intelligence
 
 <div align="center">
 
@@ -9,78 +11,78 @@
 ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Vision%20%26%20AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Charts-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
-![Tests](https://img.shields.io/badge/Testes-Automated%20Suites-brightgreen?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-Automated%20Suites-brightgreen?style=for-the-badge)
 
-**Plataforma analítica e orquestrador financeiro para gestão patrimonial, inteligência de alocação, rentabilidade TWR e conciliação bancária.**
+**Analytical platform and financial orchestrator for wealth management, allocation intelligence, TWR performance tracking, and bank reconciliation.**
 
-[Central de Documentação (Docs)](Docs/README.md) • [Diretrizes de Engenharia (AGENTS.md)](AGENTS.md) • [Guia de Deploy Docker](Docs/guias/instalacao_e_deploy_docker.md)
+[Documentation Hub (Docs)](Docs/README.md) • [Engineering Guidelines (AGENTS.md)](AGENTS.md) • [Docker Deployment Guide](Docs/guias/instalacao_e_deploy_docker.md)
 
 </div>
 
 ---
 
-## 📋 Sumário Executivo
+## 📋 Executive Summary
 
-- [1. Visão Geral](#-1-visão-geral)
-- [2. Arquitetura do Sistema](#-2-arquitetura-do-sistema)
-- [3. Módulos & Funcionalidades](#-3-módulos--funcionalidades)
-  - [3.1 Painel Patrimonial & Visão Geral](#31-painel-patrimonial--visão-geral)
-  - [3.2 Rentabilidade Histórica por Cotas (TWR) & Benchmarks](#32-rentabilidade-histórica-por-cotas-twr--benchmarks)
-  - [3.3 Extratos Analíticos, Receitas & Despesas](#33-extratos-analíticos-receitas--despesas)
-  - [3.4 Análise Fundamentalista (Ações & FIIs)](#34-análise-fundamentalista-ações--fiis)
-  - [3.5 Consultoria & Alocação Inteligente com IA](#35-consultoria--alocação-inteligente-com-ia)
-  - [3.6 Ingestão Inteligente & Conciliação Híbrida](#36-ingestão-inteligente--conciliação-híbrida)
-  - [3.7 Editor Interativo de Dados & Planilhas](#37-editor-interativo-de-dados--planilhas)
-  - [3.8 Configurações do Sistema & Diagnósticos](#38-configurações-do-sistema--diagnósticos)
-  - [3.9 Mural Financeiro da Casa](#39-mural-financeiro-da-casa)
-  - [3.10 Controle de Parcelas & Cartão de Crédito](#310-controle-de-parcelas--cartão-de-crédito)
-- [4. Estrutura de Diretórios](#-4-estrutura-de-diretórios)
-- [5. Como Executar (Docker Compose / WSL)](#-5-como-executar-docker-compose--wsl)
-- [6. Deep Linking & URLs Rápidas](#-6-deep-linking--urls-rápidas)
-- [7. Suíte de Testes Automatizados](#-7-suíte-de-testes-automatizados)
-- [8. Central de Documentação Técnica](#-8-central-de-documentação-técnica)
-
----
-
-## 🎯 1. Visão Geral
-
-O **Paulo Investimentos Pessoais** é um ecossistema completo de engenharia financeira e inteligência patrimonial desenvolvido em **Python** com **Streamlit**, desenhado para unificar a gestão de investimentos (Ações Brasil, FIIs, Stocks/ETFs EUA e Renda Fixa) com o controle orçamentário mensal e anual.
-
-A plataforma combina a flexibilidade do **Google Sheets** (como repositório perene na nuvem) com o poder analítico e a velocidade do **SQLite local**, permitindo consolidações instantâneas, conciliações inteligentes de extratos bancários com parsers dedicados e consultoria automatizada de alocação através do **Google Gemini**.
+- [1. Overview](#-1-overview)
+- [2. System Architecture](#-2-system-architecture)
+- [3. Modules & Features](#-3-modules--features)
+  - [3.1 Wealth Dashboard & Overview](#31-wealth-dashboard--overview)
+  - [3.2 Time-Weighted Rate of Return (TWR) & Benchmarks](#32-time-weighted-rate-of-return-twr--benchmarks)
+  - [3.3 Analytical Statements, Income & Expenses](#33-analytical-statements-income--expenses)
+  - [3.4 Fundamental Analysis (Stocks & REITs/FIIs)](#34-fundamental-analysis-stocks--reitsfiis)
+  - [3.5 AI-Powered Allocation & Advisory](#35-ai-powered-allocation--advisory)
+  - [3.6 Intelligent Ingestion & Hybrid Reconciliation](#36-intelligent-ingestion--hybrid-reconciliation)
+  - [3.7 Interactive Data & Spreadsheet Editor](#37-interactive-data--spreadsheet-editor)
+  - [3.8 System Settings & Diagnostics](#38-system-settings--diagnostics)
+  - [3.9 Household Financial Board](#39-household-financial-board)
+  - [3.10 Credit Card & Installment Control](#310-credit-card--installment-control)
+- [4. Directory Structure](#-4-directory-structure)
+- [5. How to Run (Docker Compose / WSL)](#-5-how-to-run-docker-compose--wsl)
+- [6. Deep Linking & Quick URLs](#-6-deep-linking--quick-urls)
+- [7. Automated Test Suite](#-7-automated-test-suite)
+- [8. Technical Documentation Hub](#-8-technical-documentation-hub)
 
 ---
 
-## 🏛️ 2. Arquitetura do Sistema
+## 🎯 1. Overview
 
-O ecossistema opera de forma desacoplada e 100% containerizada via **Docker Compose**:
+**Paulo Investimentos Pessoais** is a complete financial engineering and wealth intelligence ecosystem built in **Python** with **Streamlit**, designed to unify investment management (Brazilian Stocks, FIIs, US Stocks/ETFs, and Fixed Income) with monthly and annual household budgeting.
+
+The platform combines the flexibility of **Google Sheets** (as a durable cloud source of truth) with the analytical power and speed of **local SQLite**, enabling instant consolidations, intelligent bank statement reconciliation with dedicated parsers, and automated portfolio allocation advisory powered by **Google Gemini**.
+
+---
+
+## 🏛️ 2. System Architecture
+
+The ecosystem operates in a decoupled, 100% containerized manner via **Docker Compose**:
 
 ```mermaid
 flowchart TD
-    subgraph Host["Máquina Host (Windows / WSL2 / Linux)"]
-        Browser["Navegador Web (Porta 8502)"]
+    subgraph Host["Host Machine (Windows / WSL2 / Linux)"]
+        Browser["Web Browser (Port 8502)"]
         Launcher["00-iniciar.sh / 00-iniciar.cmd"]
     end
 
     subgraph DockerCompose["Docker Compose Stack"]
         subgraph AppContainer["paulo-investimentos-app (Python 3.12-slim)"]
-            ST["Interface Web Streamlit (dashboard.py)"]
+            ST["Streamlit Web UI (dashboard.py)"]
             DL["Data Loader & Delta Sync"]
-            Analytics["Motor de Rentabilidade TWR"]
-            Parsers["Dispatcher de Parsers Dedicados"]
-            AI["Agente IA (Gemini Vision + Alocação)"]
+            Analytics["TWR Performance Engine"]
+            Parsers["Dedicated Bank Parser Dispatcher"]
+            AI["AI Agent (Gemini Vision + Allocation)"]
         end
 
-        subgraph Storage["Persistência Local (Volumes data/)"]
-            DB[("SQLite Cache Local (investimentos.db / financas.db)")]
-            Creds["credentials.json (OAuth Google)"]
+        subgraph Storage["Local Persistence (data/ Volumes)"]
+            DB[("Local SQLite Cache (investimentos.db / financas.db)")]
+            Creds["credentials.json (Google OAuth)"]
         end
     end
 
-    subgraph Cloud["Serviços Externos & Nuvem"]
+    subgraph Cloud["External & Cloud Services"]
         Sheets["Google Sheets API (gspread)"]
-        YF["Yahoo Finance (Cotações & Splits)"]
-        Pluggy["Open Finance Pluggy"]
-        BCB["Banco Central (CDI / IPCA)"]
+        YF["Yahoo Finance (Quotes & Splits)"]
+        Pluggy["Pluggy Open Finance"]
+        BCB["Central Bank of Brazil (CDI / IPCA)"]
     end
 
     Browser -->|HTTP :8502| ST
@@ -95,224 +97,225 @@ flowchart TD
 
 ---
 
-## 🚀 3. Módulos & Funcionalidades
+## 🚀 3. Modules & Features
 
-### 3.1 Painel Patrimonial & Visão Geral
-- Saldo patrimonial líquido total e consolidação em moeda corrente nacional (**BRL**) com conversão cambial dinâmica em tempo real para ativos internacionais.
-- Distribuição por classe de ativos (Ações BR, FIIs, Stocks/ETFs EUA, Renda Fixa) em gráficos interativos de pizza/treemap via Plotly.
-- Indicadores de fluxo de caixa orçamentário, metas anuais e acompanhamento de aportes.
+### 3.1 Wealth Dashboard & Overview
+- Total net worth and consolidation in Brazilian Reais (**BRL**) with real-time dynamic FX conversion for international assets.
+- Asset class allocation (Brazilian Stocks, FIIs, US Stocks/ETFs, Fixed Income) in interactive Plotly pie/treemap charts.
+- Budget cash flow indicators, annual goals, and contribution tracking.
 
-### 3.2 Rentabilidade Histórica por Cotas (TWR) & Benchmarks
-- Rentabilidade calculada pela metodologia oficial **Time-Weighted Rate of Return (TWR)**, eliminando distorções de entradas e saídas de caixa.
-- Reconciliação automática de desdobramentos (*splits*) e grupamentos de ações da B3.
-- Comparativo direto da curva de patrimônio contra benchmarks oficiais: **CDI, IPCA, IPCA+6%, Ibovespa (^BVSP) e S&P 500 (^GSPC)**.
+### 3.2 Time-Weighted Rate of Return (TWR) & Benchmarks
+- Returns calculated using the official **Time-Weighted Rate of Return (TWR)** methodology, eliminating distortions from cash inflows and outflows.
+- Automatic reconciliation of B3 stock splits and reverse splits.
+- Direct comparison of the portfolio equity curve against official benchmarks: **CDI, IPCA, IPCA+6%, Ibovespa (^BVSP), and S&P 500 (^GSPC)**.
 
-### 3.3 Extratos Analíticos, Receitas & Despesas
-- Filtragem avançada e visualização analítica por subabas: receitas, despesas, dividendos/JCP e ordens de compra/venda.
-- Visualização por competência temporal, contas e centros de custo.
+### 3.3 Analytical Statements, Income & Expenses
+- Advanced filtering and analytical views by subtabs: income, expenses, dividends/JCP, and buy/sell orders.
+- Breakdown by accounting period, accounts, and cost centers.
 
-### 3.4 Análise Fundamentalista (Ações & FIIs)
-- Balanço Patrimonial, DRE e Fluxo de Caixa histórico importados automaticamente via `yfinance` para múltiplos anos e trimestres.
-- Indicadores múltiplos de valuation (P/L, P/VP, Dividend Yield, ROE, Dívida Líquida/EBITDA).
+### 3.4 Fundamental Analysis (Stocks & REITs/FIIs)
+- Balance Sheet, Income Statement (DRE), and Cash Flow history automatically imported via `yfinance` across multiple years and quarters.
+- Valuation multiples and indicators (P/E, P/B, Dividend Yield, ROE, Net Debt/EBITDA).
 
-### 3.5 Consultoria & Alocação Inteligente com IA
-- Recomendações didáticas e alocação de carteira orientadas por princípios financeiros modernos de diversificação.
-- Análise de balanceamento de risco/retorno apoiada pela API do **Google Gemini**.
+### 3.5 AI-Powered Allocation & Advisory
+- Didactic portfolio allocation recommendations guided by modern diversification principles.
+- Risk/return balance analysis powered by the **Google Gemini** API.
 
-### 3.6 Ingestão Inteligente & Conciliação Híbrida
-- **OCR Multimodal:** Leitura de comprovantes de pagamento e Pix via **Gemini Vision** com parsing estruturado via Pydantic.
-- **Parsers Dedicados por Banco:** Padrão Strategy para arquivos `.OFX` e `.CSV` com regras específicas de sinais e cabeçalhos para:
-  - 🏦 Sicredi, Banco Inter, C6 Bank, Nubank, 99 Pay, Mercado Pago, XP/B3 e Cartões de Loja (Vuon/Renner).
-- **Detecção de Duplicidades:** Assinatura digital SHA-256 por transação para identificação de lançamentos repetidos no `st.data_editor`.
+### 3.6 Intelligent Ingestion & Hybrid Reconciliation
+- **Multimodal OCR:** Reading of payment receipts and Pix slips via **Gemini Vision** with structured parsing via Pydantic.
+- **Dedicated Bank Parsers:** Strategy pattern for `.OFX` and `.CSV` files with bank-specific sign and header rules for:
+  - 🏦 Sicredi, Banco Inter, C6 Bank, Nubank, 99 Pay, Mercado Pago, XP/B3, and Store Cards (Vuon/Renner).
+- **Duplicate Detection:** SHA-256 digital signature per transaction to flag repeated entries inside `st.data_editor`.
 
-### 3.7 Editor Interativo de Dados & Planilhas
-- Grade editável (`st.data_editor`) para revisão, ajuste em lote e conciliação direta com gravação atômica no SQLite e Google Sheets.
+### 3.7 Interactive Data & Spreadsheet Editor
+- Editable grid (`st.data_editor`) for review, batch adjustments, and direct reconciliation with atomic persistence to SQLite and Google Sheets.
 
-### 3.8 Configurações do Sistema & Diagnósticos
-- Monitoramento de status de conexões e APIs (Google Sheets, Gemini, Pluggy, Yahoo Finance).
-- Diagnóstico de consistência contábil e disparadores de sincronização manual.
+### 3.8 System Settings & Diagnostics
+- Connection and API health monitoring (Google Sheets, Gemini, Pluggy, Yahoo Finance).
+- Accounting consistency diagnostics and manual synchronization triggers.
 
-### 3.9 Mural Financeiro da Casa
-- Livro-razão mensal consolidado (`monthly_ledger.py`) unificando entradas e saídas em ordem cronológica com **saldo acumulado linha a linha**.
-- Comparativo direto com o mês anterior e indicadores de saúde orçamentária doméstica.
+### 3.9 Household Financial Board
+- Consolidated monthly general ledger (`monthly_ledger.py`) unifying inflows and outflows in chronological order with a **line-by-line running balance**.
+- Direct month-over-month comparison and household budget health indicators.
 
-### 3.10 Controle de Parcelas & Cartão de Crédito
-- Extração automática de compras parceladas (`X/Y`) em faturas de cartão (`credit_card_projection.py`).
-- Projeção de faturas futuras mês a mês, saldo residual devedor, análise contábil de solvência, alívio orçamentário por término de parcelas e histórico de compras quitadas.
+### 3.10 Credit Card & Installment Control
+- Automatic extraction of installment purchases (`X/Y`) from credit card statements (`credit_card_projection.py`).
+- Month-by-month future bill projection, remaining debt balance, accounting solvency analysis, budget relief as installments finish, and paid-off purchase history.
 
 ---
 
-## 📁 4. Estrutura de Diretórios
+## 📁 4. Directory Structure
 
 ```text
 paulo-investimentos-pessoais/
-├── 00-iniciar.cmd              # Atalho de execução rápida para Windows
-├── 00-iniciar.sh               # Inicializador para Linux / WSL (Docker Compose)
-├── AGENTS.md                   # Diretrizes universais para agentes autônomos
-├── dashboard.py                # Ponto de entrada e orquestrador principal do Streamlit
-├── Dockerfile                  # Container Python 3.12-slim-bookworm otimizado
-├── docker-compose.yml          # Orquestração do app Streamlit de desenvolvimento (porta 8502)
-├── docker-compose.server.yml   # Orquestração para servidor de produção / homelab
-├── pyproject.toml              # Dependências gerenciadas via uv
-├── uv.lock                     # Lockfile determinístico (uv)
-├── cspell.json                 # Dicionário do verificador ortográfico
+├── 00-iniciar.cmd              # Quick launch shortcut for Windows
+├── 00-iniciar.sh               # Launcher for Linux / WSL (Docker Compose)
+├── AGENTS.md                   # Universal guidelines for autonomous coding agents
+├── dashboard.py                # Main Streamlit entry point and orchestrator
+├── Dockerfile                  # Optimized Python 3.12-slim-bookworm container
+├── docker-compose.yml          # Development Streamlit app orchestration (port 8502)
+├── docker-compose.server.yml   # Production / homelab server orchestration
+├── pyproject.toml              # Dependencies managed via uv
+├── uv.lock                     # Deterministic lockfile (uv)
+├── cspell.json                 # Spell checker dictionary
 │
-├── Docs/                       # 📚 Central Unificada de Documentação Técnica
-│   ├── README.md               # Índice mestre navegável com hyperlinks
-│   ├── arquitetura/            # Dossiê de arquitetura, banco híbrido, TWR e parsers
-│   ├── guias/                  # Deploy Docker, Google Sheets, conciliação e manutenção
-│   ├── testes/                 # Guia da suíte de testes automatizados
-│   └── issues/                 # Backlog oficial e histórico de entregas
+├── Docs/                       # 📚 Unified Technical Documentation Hub (EN + PT-BR)
+│   ├── README.md               # Master navigable index (English)
+│   ├── README.pt-BR.md         # Master navigable index (Portuguese)
+│   ├── arquitetura/            # Architecture dossier, hybrid DB, TWR, and parsers
+│   ├── guias/                  # Docker deploy, Google Sheets, reconciliation, maintenance
+│   ├── testes/                 # Automated test suite guide
+│   └── issues/                 # Official backlog and delivery history
 │
-├── assets/                     # Recursos visuais e estilização
-│   └── css/styles.css          # Design system, glassmorphism e tema escuro
+├── assets/                     # Visual assets and styling
+│   └── css/styles.css          # Design system, glassmorphism, and dark theme
 │
-├── data/                       # Armazenamento local de credenciais e bancos
-│   ├── credentials.json        # Chave de Serviço Google Cloud (ignorado no Git)
-│   ├── investimentos.db        # Banco de dados local SQLite
-│   └── financas.db             # Banco de dados complementar SQLite
+├── data/                       # Local credentials and database storage
+│   ├── credentials.json        # Google Cloud Service Account key (gitignored)
+│   ├── investimentos.db        # Local SQLite database
+│   └── financas.db             # Complementary SQLite database
 │
-├── logs/                       # Logs rotativos particionados (3MB, máx 3 backups)
-│   ├── app/                    # Ciclo de vida e eventos gerais
-│   ├── components/             # Eventos do header e barra lateral
-│   ├── database/               # Logs de transações e delta sync do SQLite
-│   ├── services/               # Logs de conectores externos e APIs
-│   └── tabs/                   # Logs específicos de cada aba/módulo
+├── logs/                       # Partitioned rotating logs (3MB, max 3 backups)
+│   ├── app/                    # Lifecycle and general events
+│   ├── components/             # Header and sidebar events
+│   ├── database/               # SQLite transactions and delta sync logs
+│   ├── services/               # External connectors and API logs
+│   └── tabs/                   # Per-tab/module logs
 │
-├── src/                        # Código-fonte modular da aplicação
-│   ├── components/             # Componentes de UI reutilizáveis (header, sidebar, status_banner)
-│   ├── database/               # Camada de persistência SQLite (db_manager.py)
-│   ├── services/               # Motores de cálculo, conectores e inteligência
-│   │   ├── parsers/            # Parsers dedicados por instituição bancária
-│   │   ├── data_loader.py      # Carga e sanitização Google Sheets / SQLite
-│   │   ├── analytics.py        # Motor de cálculos TWR, cotações e benchmarks
-│   │   ├── async_tasks.py      # Gerenciador de tarefas em segundo plano (Background Worker)
-│   │   ├── credit_card_projection.py # Projeção de parcelas de cartão de crédito e solvência
-│   │   ├── fundamental_analysis.py   # Indicadores fundamentalistas e demonstrativos
-│   │   ├── monthly_ledger.py   # Consolidação mensal de entradas, saídas e saldo acumulado
-│   │   ├── portfolio_health.py # Diagnóstico de saúde patrimonial e reserva de emergência
-│   │   ├── ai_allocator.py     # Consultoria e otimização de carteira via Gemini
-│   │   ├── deduplication.py    # Gerador de hash SHA-256 e detector de duplicidades
-│   │   ├── ingestion_parser.py # Ingestão de extratos OFX, CSV e OCR multimodal
-│   │   └── pluggy_service.py   # Conector com Open Finance (Pluggy API)
-│   ├── tabs/                   # Telas / Abas modulares do painel Streamlit (incl. cartao_credito.py)
-│   └── utils/                  # Utilitários compartilhados (formatting, logger, security)
+├── src/                        # Modular application source code
+│   ├── components/             # Reusable UI components (header, sidebar, status_banner)
+│   ├── database/               # SQLite persistence layer (db_manager.py)
+│   ├── services/               # Calculation engines, connectors, and intelligence
+│   │   ├── parsers/            # Dedicated bank institution parsers
+│   │   ├── data_loader.py      # Google Sheets / SQLite loading and sanitization
+│   │   ├── analytics.py        # TWR calculation engine, quotes, and benchmarks
+│   │   ├── async_tasks.py      # Background task manager (Background Worker)
+│   │   ├── credit_card_projection.py # Credit card installment projection & solvency
+│   │   ├── fundamental_analysis.py   # Fundamental indicators and statements
+│   │   ├── monthly_ledger.py   # Monthly consolidation of inflows, outflows & running balance
+│   │   ├── portfolio_health.py # Wealth health diagnostics & emergency fund
+│   │   ├── ai_allocator.py     # Portfolio advisory & optimization via Gemini
+│   │   ├── deduplication.py    # SHA-256 hash generator & duplicate detector
+│   │   ├── ingestion_parser.py # OFX, CSV, and multimodal OCR statement ingestion
+│   │   └── pluggy_service.py   # Open Finance connector (Pluggy API)
+│   ├── tabs/                   # Modular Streamlit dashboard tabs (incl. cartao_credito.py)
+│   └── utils/                  # Shared utilities (formatting, logger, security)
 │
-├── scripts/                    # Scripts utilitários de diagnóstico, manutenção e migração
-│   ├── auto_ajustar_splits.py  # Script de reconciliação de desdobramentos de ações
-│   ├── corrigir_planilha.py    # Sanitização e correção em lote de registros
-│   ├── diagnostico.py          # Validação de integridade do ambiente e banco
-│   └── remover_linha_eztc.py   # Remoção cirúrgica de lançamento distorcido na planilha
+├── scripts/                    # Diagnostic, maintenance, and migration utility scripts
+│   ├── auto_ajustar_splits.py  # Stock split reconciliation script
+│   ├── check-docs-i18n.sh      # Automated bilingual docs parity checker (EN + PT-BR)
+│   ├── corrigir_planilha.py    # Batch spreadsheet record sanitization & repair
+│   ├── diagnostico.py          # Environment and database integrity validation
+│   └── remover_linha_eztc.py   # Surgical removal of a distorted spreadsheet entry
 │
-└── tests/                      # Suíte de testes automatizados
-    ├── conftest.py             # Fixtures e mocks compartilhados do Pytest
-    ├── run_all.py              # Runner customizado unificado
-    ├── test_helpers.py         # Helpers para injeção de dados de teste
-    ├── unit/                   # Testes unitários de serviços e utilitários
-    └── integration/            # Testes de integração (fluxo SQLite, delta sync, parsers)
+└── tests/                      # Automated test suite
+    ├── conftest.py             # Shared Pytest fixtures and mocks
+    ├── run_all.py              # Unified custom test runner
+    ├── test_helpers.py         # Helpers for test data injection
+    ├── unit/                   # Unit tests for services and utilities
+    └── integration/            # Integration tests (SQLite flow, delta sync, parsers)
 ```
 
 ---
 
-## ⚡ 5. Como Executar (Docker Compose / WSL)
+## ⚡ 5. How to Run (Docker Compose / WSL)
 
-### 1. Clonar ou Acessar o Diretório
+### 1. Clone or Navigate to the Directory
 
 ```bash
 cd ~/Documentos/DevProjects/Python/paulo-investimentos-pessoais
 ```
 
-### 2. Configurar o Arquivo `.env`, Autenticação Fail-Closed e Credenciais
+### 2. Configure `.env`, Fail-Closed Authentication, and Credentials
 
 ```bash
 cp .env.example .env
 chmod 600 .env
 ```
 
-Preencha os IDs das planilhas, a `GEMINI_API_KEY`, gere o hash de acesso (`DASHBOARD_AUTH_PASSWORD_HASH`) e o segredo de sessão (`DASHBOARD_SESSION_SECRET`), e salve `credentials.json` em `data/credentials.json` (com `chmod 600`). O painel opera em modo **Fail-Closed** com bind padrão restrito a `127.0.0.1`. Para instruções completas, consulte o [Guia de Configuração de Credenciais](Docs/guias/configuracao_google_sheets_e_credenciais.md).
+Fill in the spreadsheet IDs, `GEMINI_API_KEY`, generate the access password hash (`DASHBOARD_AUTH_PASSWORD_HASH`) and session secret (`DASHBOARD_SESSION_SECRET`), and save `credentials.json` at `data/credentials.json` (with `chmod 600`). The dashboard runs in **Fail-Closed** mode with default binding restricted to `127.0.0.1`. For full instructions, see the [Credentials & Google Sheets Setup Guide](Docs/guias/configuracao_google_sheets_e_credenciais.md).
 
-### 3. Iniciar a Aplicação
+### 3. Start the Application
 
 ```bash
 chmod 755 00-iniciar.sh
 ./00-iniciar.sh
 ```
 
-A interface web estará disponível localmente em: **`http://127.0.0.1:8502`** (ou via túnel SSH em ambientes remotos).
+The web interface will be available locally at: **`http://127.0.0.1:8502`** (or via SSH tunnel in remote environments).
 
-#### Flags CLI do Orquestrador (`00-iniciar.sh`)
+#### Launcher CLI Flags (`00-iniciar.sh`)
 
-| Flag | Aliases | Ação |
+| Flag | Aliases | Action |
 | :--- | :--- | :--- |
-| `--start` | `-s` | Inicia o Painel de Investimentos via Docker Compose |
-| `--build` | `-b` | Reconstrói a imagem Docker e inicia o painel |
-| `--diagnostico` | `--diag` | Executa o script de diagnóstico da carteira (`scripts/diagnostico.py`) |
-| `--test` | `--tests`, `-t` | Executa a suíte completa de testes automatizados (`tests/run_all.py`) |
-| `--rebuild` | `-r` | Reconstrói a imagem Docker do zero (`--no-cache`) |
-| `--down` | `--stop`, `-d` | Para e remove os containers do sistema |
-| `--deploy` | `-dp` | Executa deploy remoto no servidor / Homelab (Fail-Closed) |
-| `--help` | `-h` | Exibe a ajuda completa de uso no terminal |
+| `--start` | `-s` | Starts the Investment Dashboard via Docker Compose |
+| `--build` | `-b` | Rebuilds the Docker image and starts the dashboard |
+| `--diagnostico` | `--diag` | Runs the portfolio diagnostic script (`scripts/diagnostico.py`) |
+| `--test` | `--tests`, `-t` | Runs the full automated test suite (`tests/run_all.py`) |
+| `--rebuild` | `-r` | Rebuilds the Docker image from scratch (`--no-cache`) |
+| `--down` | `--stop`, `-d` | Stops and removes system containers |
+| `--deploy` | `-dp` | Runs remote deployment to the server / Homelab (Fail-Closed) |
+| `--help` | `-h` | Displays full usage help in the terminal |
 
 ---
 
-## 🧭 6. Deep Linking & URLs Rápidas
+## 🧭 6. Deep Linking & Quick URLs
 
-A aplicação sincroniza o estado das abas e subabas nos parâmetros da URL do navegador:
+The application synchronizes tab and subtab state in the browser URL query parameters:
 
-| Módulo | Parâmetro de URL | Subabas Disponíveis (`&subtab=`) |
+| Module | URL Parameter | Available Subtabs (`&subtab=`) |
 | :--- | :--- | :--- |
-| **📊 Visão Geral e Orçamento** | `?tab=visao_geral` | — |
-| **🏠 Mural Financeiro da Casa** | `?tab=mural_financeiro` | — |
-| **💳 Cartão de Crédito & Parcelas** | `?tab=cartao_credito` | `&subtab_cartao=visao_geral`, `analise_contabil`, `compras_ativas`, `finalizacoes_mes`, `detalhes_mensais`, `historico_quitadas` |
-| **📈 Desempenho e Benchmarks** | `?tab=desempenho` | — |
-| **📑 Extratos e Lançamentos** | `?tab=extratos` | `&subtab=receitas`, `&subtab=despesas`, `&subtab=dividendos`, `&subtab=ordens` |
-| **🔍 Análise Fundamentalista** | `?tab=fundamentalista` | `&subtab=balanco`, `&subtab=dre`, `&subtab=fluxo` |
-| **🤖 Consultoria de Alocação com IA** | `?tab=consultoria_ia` | — |
-| **📥 Ingestão & Conciliação** | `?tab=importar_gastos` | `&subtab=comprovantes`, `&subtab=arquivos`, `&subtab=open_finance` |
-| **📝 Editor de Planilhas** | `?tab=editor_planilhas` | — |
-| **⚙️ Configurações do Sistema** | `?tab=configuracoes` | — |
+| **📊 Overview & Budget** | `?tab=visao_geral` | — |
+| **🏠 Household Financial Board** | `?tab=mural_financeiro` | — |
+| **💳 Credit Card & Installments** | `?tab=cartao_credito` | `&subtab_cartao=visao_geral`, `analise_contabil`, `compras_ativas`, `finalizacoes_mes`, `detalhes_mensais`, `historico_quitadas` |
+| **📈 Performance & Benchmarks** | `?tab=desempenho` | — |
+| **📑 Statements & Entries** | `?tab=extratos` | `&subtab=receitas`, `&subtab=despesas`, `&subtab=dividendos`, `&subtab=ordens` |
+| **🔍 Fundamental Analysis** | `?tab=fundamentalista` | `&subtab=balanco`, `&subtab=dre`, `&subtab=fluxo` |
+| **🤖 AI Allocation Advisory** | `?tab=consultoria_ia` | — |
+| **📥 Ingestion & Reconciliation** | `?tab=importar_gastos` | `&subtab=comprovantes`, `&subtab=arquivos`, `&subtab=open_finance` |
+| **📝 Spreadsheet Editor** | `?tab=editor_planilhas` | — |
+| **⚙️ System Settings** | `?tab=configuracoes` | — |
 
 ---
 
-## 🧪 7. Suíte de Testes Automatizados
+## 🧪 7. Automated Test Suite
 
-A integridade funcional e de segurança do sistema é garantida por uma suíte completa de testes automatizados (incluindo varredura de segredos em `git ls-files`, travas Fail-Closed, testes negativos HTTP `401`/`429` e validação de sanitização):
+Functional and security integrity is guaranteed by a comprehensive automated test suite (including secret scanning across `git ls-files`, Fail-Closed locks, HTTP `401`/`429` negative tests, and sanitization checks):
 
 ```bash
-# Execução recomendada via launcher (monta tests/ e scripts/ em modo somente leitura)
+# Recommended execution via launcher (mounts tests/ and scripts/ read-only)
 ./00-iniciar.sh --test
 
-# Ou com o contêiner ativo (passando os volumes de teste)
+# Or with the container directly (passing test volumes)
 docker compose run --rm -v "$(pwd)/tests:/app/tests:ro" -v "$(pwd)/scripts:/app/scripts:ro" app python tests/run_all.py
 
-# Ou execução específica via pytest
+# Or targeted execution via pytest
 docker compose run --rm -v "$(pwd)/tests:/app/tests:ro" app pytest tests/unit/test_security.py -v
 ```
 
-Para mais detalhes de configuração de mocks e fixtures, consulte o [Manual da Suíte de Testes](Docs/testes/suite_de_testes_automatizados.md).
+For more details on mocks and fixtures, see the [Automated Test Suite Manual](Docs/testes/suite_de_testes_automatizados.md).
 
 ---
 
-## 📚 8. Central de Documentação Técnica
+## 📚 8. Technical Documentation Hub
 
-Para documentação aprofundada de regras de negócio, modelagem de banco de dados, fluxos de OCR e manuais de operação, acesse a [Central de Documentação Técnica em Docs/](Docs/README.md):
+For in-depth documentation on business rules, database modeling, OCR flows, and operational manuals, visit the [Technical Documentation Hub in Docs/](Docs/README.md):
 
-- **🏛️ Arquitetura (`Docs/arquitetura/`):**
-  - [Dossiê Global de Arquitetura](Docs/arquitetura/dossie_arquitetura_sistema.md)
-  - [Camada de Dados Híbrida (Google Sheets + SQLite)](Docs/arquitetura/camada_dados_hibrida_sheets_sqlite.md)
-  - [Motor de Analytics, TWR & Benchmarks](Docs/arquitetura/motor_analytics_twr_benchmarks.md)
-  - [Pipeline de Ingestão e Parsers Dedicados](Docs/arquitetura/pipeline_ingestao_parsers_dedicados.md)
-  - [Contexto e Futuro dos Parsers](Docs/arquitetura/contexto_e_futuro_parsers.md)
-  - [Projeção de Cartão de Crédito & Mural Financeiro](Docs/arquitetura/projecao_cartao_credito_e_mural_financeiro.md)
-  - [Saúde Patrimonial & Processamento Assíncrono](Docs/arquitetura/saude_patrimonial_e_processamento_assincrono.md)
-  - [Segurança Fail-Closed & Hardening](Docs/arquitetura/seguranca_fail_closed_e_hardening.md)
-- **📖 Guias Operacionais (`Docs/guias/`):**
-  - [Instalação e Deploy Docker](Docs/guias/instalacao_e_deploy_docker.md)
-  - [Configuração de Google Sheets e Credenciais](Docs/guias/configuracao_google_sheets_e_credenciais.md)
-  - [Conciliação de Gastos e Extratos](Docs/guias/conciliacao_gastos_e_extratos.md)
-  - [Scripts de Manutenção e Splits](Docs/guias/scripts_manutencao_e_splits.md)
-- **🧪 Testes & Qualidade (`Docs/testes/`):**
-  - [Suíte de Testes Automatizados e Governança](Docs/testes/suite_de_testes_automatizados.md)
+- **🏛️ Architecture (`Docs/arquitetura/`):**
+  - [Global System Architecture Dossier](Docs/arquitetura/dossie_arquitetura_sistema.md)
+  - [Hybrid Data Layer (Google Sheets + SQLite)](Docs/arquitetura/camada_dados_hibrida_sheets_sqlite.md)
+  - [Analytics Engine, TWR & Benchmarks](Docs/arquitetura/motor_analytics_twr_benchmarks.md)
+  - [Ingestion Pipeline & Dedicated Parsers](Docs/arquitetura/pipeline_ingestao_parsers_dedicados.md)
+  - [Parser Context & Roadmap](Docs/arquitetura/contexto_e_futuro_parsers.md)
+  - [Credit Card Projection & Household Financial Board](Docs/arquitetura/projecao_cartao_credito_e_mural_financeiro.md)
+  - [Portfolio Health & Asynchronous Processing](Docs/arquitetura/saude_patrimonial_e_processamento_assincrono.md)
+  - [Fail-Closed Security & Hardening](Docs/arquitetura/seguranca_fail_closed_e_hardening.md)
+- **📖 Operational Guides (`Docs/guias/`):**
+  - [Installation & Docker Deployment](Docs/guias/instalacao_e_deploy_docker.md)
+  - [Google Sheets & Credentials Setup](Docs/guias/configuracao_google_sheets_e_credenciais.md)
+  - [Expense & Statement Reconciliation](Docs/guias/conciliacao_gastos_e_extratos.md)
+  - [Maintenance & Stock Split Scripts](Docs/guias/scripts_manutencao_e_splits.md)
+- **🧪 Testing & Quality (`Docs/testes/`):**
+  - [Automated Test Suite & Governance](Docs/testes/suite_de_testes_automatizados.md)
 - **🚨 Issues & Roadmap (`Docs/issues/`):**
-  - [Backlog e Histórico de Issues](Docs/issues/backlog_e_historico_de_issues.md)
-
+  - [Backlog & Issue History](Docs/issues/backlog_e_historico_de_issues.md)

@@ -52,16 +52,21 @@ flowchart TD
 - **Critério de Aceite:** 100% de aprovação na suíte de testes (0 falhas, 0 erros).
 
 ### 4️⃣ Sincronizar Documentações (Sincronização & Persistência — *Docs as Code*)
+- **Documentação Bilíngue Obrigatória (Inglês padrão + Português `.pt-BR.md`):**
+  - Toda nova documentação ou alteração em arquivos `.md` (`README.md` e `Docs/**/*.md`) deve ser mantida **sincronizada nos dois idiomas**: **Inglês** como arquivo padrão (`README.md`, `Docs/.../arquivo.md`) e **Português (PT-BR)** com sufixo `.pt-BR.md` (`README.pt-BR.md`, `Docs/.../arquivo.pt-BR.md`).
+  - Cada par deve conter o seletor de idioma no topo e tradução integral (sem resumos ou omissões), preservando tabelas, fórmulas TeX, blocos de código, figuras e links relativos.
+  - Validar obrigatoriamente antes de concluir qualquer tarefa via `./scripts/check-docs-i18n.sh` e `tests/integration/test_docs_governance.py`.
 - Refletir adições de variáveis de ambiente no `.env.example`.
-- Manter o `AGENTS.md`, `README.md`, `Docs/README.md` e `Docs/testes/suite_de_testes_automatizados.md` alinhados às novas implementações, scripts, testes e parsers de instituições financeiras.
+- Manter o `AGENTS.md`, `README.md`, `README.pt-BR.md`, `Docs/README.md`, `Docs/README.pt-BR.md` e `Docs/testes/suite_de_testes_automatizados.md` (e `.pt-BR.md`) alinhados às novas implementações, scripts, testes e parsers de instituições financeiras.
 - **Barreira Automática de Documentação (`tests/integration/test_docs_governance.py`):** a suíte de testes falha automaticamente caso exista:
-  - Arquivo `.md` órfão em `Docs/` (não indexado em `Docs/README.md` e `README.md`).
+  - Arquivo `.md` em inglês (`README.md` ou `Docs/**/*.md`) sem seu respectivo par `.pt-BR.md` (ou vice-versa), validado também por `scripts/check-docs-i18n.sh`.
+  - Arquivo `.md` ou `.pt-BR.md` órfão em `Docs/` (não indexado no respectivo índice `Docs/README.md` / `Docs/README.pt-BR.md` e `README.md` / `README.pt-BR.md`).
   - Módulo em `src/`, script em `scripts/` ou arquivo de teste em `tests/` ausente na documentação principal.
-  - Link Markdown relativo quebrado em `README.md`, `AGENTS.md` ou `Docs/**/*.md`.
-  - Arquivo `.md` em `Docs/` sem título `# H1` válido.
+  - Link Markdown relativo ou referência de imagem quebrada em `README.md`, `README.pt-BR.md`, `AGENTS.md` ou `Docs/**/*.md`.
+  - Arquivo `.md` ou `.pt-BR.md` em `Docs/` sem título `# H1` válido.
   - Variável de ambiente lida no código sem documentação correspondente no `.env.example`.
   - Referência `<!-- doc-ref: caminho/arquivo::simbolo -->` apontando para arquivo ou símbolo inexistente (validado via AST em Python e regex em Bash/outras linguagens).
-  - Flag CLI (`--flag`) do orquestrador `00-iniciar.sh` não documentada no `README.md`.
+  - Flag CLI (`--flag`) do orquestrador `00-iniciar.sh` não documentada no `README.md` e `README.pt-BR.md`.
 
 ### ✅ Definition of Done (DoD)
 Antes de encerrar qualquer tarefa, o agente deve obrigatoriamente garantir:
@@ -158,6 +163,7 @@ paulo-investimentos-pessoais/
 │
 ├── scripts/                    # Scripts utilitários de diagnóstico, manutenção e migração
 │   ├── auto_ajustar_splits.py  # Script de reconciliação de desdobramentos de ações
+│   ├── check-docs-i18n.sh      # Validador automático de paridade bilíngue (EN + PT-BR)
 │   ├── corrigir_planilha.py    # Sanitização e correção em lote de registros
 │   ├── diagnostico.py          # Validação de integridade do ambiente e banco
 │   └── remover_linha_eztc.py   # Remoção cirúrgica de lançamento distorcido na planilha
