@@ -34,9 +34,10 @@ RUN if [ -d /tmp/certs ] && [ -n "$(ls -A /tmp/certs 2>/dev/null)" ]; then \
 # Instala uv (gerenciador de pacotes Python em Rust)
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# Copia e instala dependências do Python com uv (reprodutível via uv.lock)
+# Copia e instala dependências do Python com uv (reprodutível via uv.lock, sem cache residual na imagem)
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
+    UV_NO_CACHE=1 \
     PATH="/app/.venv/bin:$PATH"
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
@@ -48,7 +49,7 @@ RUN groupadd --gid 10001 appgroup \
 # Copia o restante da aplicação com permissões restritas (segredos excluídos via .dockerignore)
 COPY --chown=appuser:appgroup . .
 RUN mkdir -p /app/data /app/logs \
-    && chown -R appuser:appgroup /app \
+    && chown appuser:appgroup /app /app/data /app/logs \
     && chmod 750 /app/data /app/logs
 
 USER appuser

@@ -37,7 +37,9 @@ class TestSecurityAudit(unittest.TestCase):
         else:
             # Em container isolado (.git excluído via .dockerignore), varre fontes e scripts montados
             for p in ROOT_DIR.rglob("*"):
-                if p.is_file() and not any(part in p.parts for part in (".git", "__pycache__", "logs", "data", "temp")):
+                if p.is_file() and not any(
+                    part in p.parts for part in (".git", ".venv", "venv", ".pytest_cache", "__pycache__", "logs", "data", "temp")
+                ):
                     files_to_scan.append(str(p.relative_to(ROOT_DIR)))
 
         secret_patterns = [
