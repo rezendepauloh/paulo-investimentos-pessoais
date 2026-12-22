@@ -212,7 +212,7 @@ class TestDocsGovernance(unittest.TestCase):
             r"""|os\.environ\[\s*['"]([A-Z][A-Z0-9_]+)['"]\s*\]"""
         )
 
-        scan_files = [REPO_ROOT / "dashboard.py"]
+        scan_files = []
         scan_files.extend(sorted((REPO_ROOT / "src").rglob("*.py")))
         scan_files.extend(sorted((REPO_ROOT / "scripts").glob("*.py")))
 

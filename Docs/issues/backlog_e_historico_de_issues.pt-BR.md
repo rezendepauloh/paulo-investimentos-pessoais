@@ -26,7 +26,7 @@
 - Criação do pacote `src/services/parsers/` com arquitetura Strategy/Dispatcher por banco.
 - Parsers dedicados para Sicredi, Inter, C6 Bank, Nubank, 99 Pay, Mercado Pago, B3 e cartões de loja (Vuon/Renner).
 - Ingestão multimodal de comprovantes via Gemini Vision com extração estruturada (Pydantic).
-- Detecção e prevenção em tempo real de duplicidades de lançamentos via hash SHA-256 no `st.data_editor`.
+- Detecção e prevenção em tempo real de duplicidades de lançamentos via hash SHA-256 na grade interativa **Tabulator**.
 
 ### Motor de Desempenho e Benchmarks
 - Rentabilidade histórica por cotas (**TWR**).

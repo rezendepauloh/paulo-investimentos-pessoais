@@ -12,7 +12,7 @@
 
 O **Paulo Investimentos Pessoais** é um ecossistema completo para gestão patrimonial, inteligência financeira e controle orçamentário. O sistema integra:
 
-1. **Dashboard & Visualização Financeira (Streamlit + Plotly):**
+1. **Dashboard & Visualização Financeira (FastAPI + VanillaJS + Plotly.js Offline + PWA):**
    - **Visão Geral:** Saldo patrimonial líquido, distribuição por classe de ativos (Ações BR, FIIs, Stocks/ETFs EUA, Renda Fixa), acompanhamento de metas e fluxo orçamentário recente.
    - **Desempenho da Carteira:** Cálculo de rentabilidade histórica por cotas (**TWR - Time-Weighted Rate of Return**), splits oficiais e comparativo direto contra benchmarks de mercado (CDI, IPCA, IPCA+6%, Ibovespa, S&P 500).
    - **Extratos e Lançamentos:** Visualização analítica e filtragem granular de receitas, despesas, aportes e proventos.
@@ -56,7 +56,7 @@ Cada banco comercial, cooperativa ou corretora (Inter, Sicredi, C6, Nubank, XP, 
 
 Para alcançar uma experiência **100% precisa, sem falhas de interpretação e perfeitamente adaptada à realidade do usuário**, a evolução da ingestão seguirá o **Padrão Strategy / Dispatcher por Instituição**.
 
-### 3.1. Experiência de Uso (UI no Streamlit)
+### 3.1. Experiência de Uso (FastAPI + VanillaJS PWA)
 
 Na aba de **Ingestão Inteligente e Conciliação de Gastos**:
 1. Antes de realizar o upload de arquivos ou imagens, o usuário terá um seletor visual:
@@ -116,7 +116,7 @@ src/services/parsers/
 ### 4.1. Status Atual (Concluído ✅)
 - [x] **Arquitetura Base**: Implementado `src/services/parsers/base_parser.py` e contrato `BaseBankParser`.
 - [x] **Dispatcher Central**: Implementado `src/services/parsers/__init__.py` com `parse_bank_file()`, registry central e fallback seguro para `GenericBankParser`.
-- [x] **UI com Seleção Visual e Dicas Contextuais**: Adicionado seletor de instituição bancária com caixas de orientações dinâmicas em `src/tabs/importar_gastos.py`.
+- [x] **UI com Seleção Visual e Dicas Contextuais**: Adicionado seletor de instituição bancária com caixas de orientações dinâmicas em `web/js/views/importar_gastos.js` e `src/api/routers/importar_gastos.py`.
 - [x] **Parsers Consolidados Prontos**:
   - `SicrediParser` (`src/services/parsers/sicredi_parser.py`): Delimitador `;`, codificação latin-1/windows-1252, sanitização de prefixos operacionais (`PIX ENVIADO`, `COMPRA CARTAO DEB`), normalização automática de Conta = 'Sicredi'.
   - `NubankParser` (`src/services/parsers/nubank_parser.py`): Suporte a extratos de fatura de cartão (`date`, `category`, `title`, `amount`), inversão de sinal para pagamentos/estornos e Conta = 'Nubank'.
@@ -129,7 +129,7 @@ src/services/parsers/
   - `Pay99Parser` (`src/services/parsers/pay99_parser.py`)
 - [x] **Carregamento Assíncrono & Accordion de Logs (Padrão Bancada)**:
   - Implementado `src/services/async_tasks.py` para execução não-bloqueante em background thread com tracking de logs e tempo.
-  - Criado `src/components/status_banner.py` (`render_async_task_expander`) com auto-refresh suave a cada 2s via `@st.fragment` e notificação `st.toast` ao concluir.
+  - Implementado streaming SSE em `src/api/routers/tasks.py` (`/api/tasks/stream`) com banner reativo `#async-tasks-banner` e notificações toast em `web/js/app.js`.
   - Sincronização de Google Sheets na Sidebar e reconstrução pesada de rentabilidade histórica (10 anos / BCB) desacopladas da abertura inicial, permitindo uso 100% imediato e responsivo da Visão Geral e demais abas.
 
 ### 4.2. Próximos Passos de Evolução Gradativa

@@ -6,7 +6,7 @@
 <!-- doc-ref: src/utils/security.py::redact_secrets -->
 <!-- doc-ref: src/utils/logger.py::SecretRedactingFilter -->
 
-> **Objetivo:** Documentar as camadas de defesa, autenticação, sanitização e auditoria automatizada implementadas em `src/utils/security.py` e no gate de inicialização do `dashboard.py`.
+> **Objetivo:** Documentar as camadas de defesa, autenticação, sanitização e auditoria automatizada implementadas em `src/utils/security.py` e na camada FastAPI (`src/api/main.py` e `src/api/auth.py`).
 
 ---
 
@@ -23,9 +23,9 @@ A aplicação adota postura **Fail-Closed** por padrão: quando `REQUIRE_AUTH=tr
 
 ---
 
-## 2. Gate de Segurança no `dashboard.py` (`_enforce_security_gate`)
+## 2. Gate de Segurança no FastAPI (`src/api/main.py` & `src/api/auth.py`)
 
-Antes de renderizar qualquer dado financeiro, o `dashboard.py` executa a cadeia de validação:
+Antes de retornar qualquer dado financeiro, a camada FastAPI executa a cadeia de validação:
 
 ```mermaid
 flowchart TD

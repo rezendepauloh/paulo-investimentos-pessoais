@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        APP_VERSION: ${APP_VERSION:-1.1.1}
+        APP_VERSION: ${APP_VERSION:-2.0.0}
     container_name: paulo-investimentos-app
     restart: unless-stopped
     security_opt:
@@ -12,7 +12,7 @@ services:
     cap_drop:
       - ALL
     ports:
-      - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-8094}:${PORT:-8094}"
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8094}:${PORT:-8094}"
     env_file:
       - .env
     volumes:
@@ -21,14 +21,9 @@ services:
     environment:
       - APP_ENV=prod
       - PORT=${PORT:-8094}
-      - STREAMLIT_PORT=${PORT:-8094}
-      - STREAMLIT_SERVER_PORT=${PORT:-8094}
-      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
-      - STREAMLIT_SERVER_HEADLESS=true
-      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
       - TZ=America/Campo_Grande
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:${PORT:-8094}/_stcore/health"]
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:${PORT:-8094}/api/health"]
       interval: 15s
       timeout: 5s
       retries: 3

@@ -32,14 +32,14 @@ The `calculate_portfolio_health_indicators` function cross-references current ho
 ## 2. Asynchronous Background Processing
 
 - **Service:** `src/services/async_tasks.py`
-- **UI Component:** `src/components/status_banner.py`
+- **API & UI Component:** `src/api/routers/tasks.py` (SSE `/api/tasks/stream`) & `web/js/app.js` (`#async-tasks-banner`)
 
 ### 2.1 Background Worker (`async_tasks.py`)
-To prevent heavy operations (TWR historical series calculation, `yfinance` quote loading, or large synchronizations) from freezing Streamlit navigation:
+To prevent heavy operations (TWR historical series calculation, `yfinance` quote loading, or large synchronizations) from blocking web navigation:
 - Maintains an in-memory global task registry (`_TASKS`) protected by `threading.Lock()`.
 - Exposes thread-safe state controls: `get_task_state`, `is_task_running`, `get_task_result`, `set_task_result`, `clear_task_state`, and partial log streaming (`get_task_logs`).
 
 ### 2.2 Progress Banner Without Full-Page Reload (`status_banner.py`)
 The `render_async_task_expander` component displays a collapsible `st.expander` while a task is active:
-- Uses `@st.fragment(run_every="2s")` to refresh only the log block every 2 seconds, keeping the rest of the interface fully responsive.
+- Uses **Server-Sent Events (SSE)** at `/api/tasks/stream` to push real-time status and log updates to the browser without polling, keeping the entire PWA interface responsive.
 - Upon detecting task completion, displays a notification (`st.toast`) and triggers a single `st.rerun()` to automatically refresh charts and tables.

@@ -37,4 +37,4 @@ flowchart TD
 
 To avoid repeated entries when importing statements with overlapping date ranges:
 - The `src/services/deduplication.py` module computes a hash signature based on `(data, valor_normalizado, descricao_sanitizada, conta_origem)`.
-- The interactive editor (`st.data_editor`) visually highlights transactions already present in SQLite/Google Sheets, allowing the user to uncheck or confirm inclusion.
+- The interactive **Tabulator** editor visually highlights transactions already present in SQLite/Google Sheets, allowing the user to uncheck or confirm inclusion.

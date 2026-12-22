@@ -16,7 +16,8 @@ from src.services.monthly_ledger import (
     get_month_filter_options,
     get_previous_month,
 )
-from src.tabs.mural_financeiro import build_mural_table_html
+from src.utils.formatting import format_number
+from src.utils.security import sanitize_html
 
 
 class TestMonthlyLedger(unittest.TestCase):
@@ -166,7 +167,7 @@ class TestMonthlyLedger(unittest.TestCase):
         self.assertEqual(summary["qtd_total"], 0)
         self.assertEqual(summary["status_label"], "Sem lançamentos")
 
-    def test_build_mural_table_html_formatting_privacy_and_xss(self):
+    def test_mural_ledger_formatting_privacy_and_xss_sanitization(self):
         df_rec = pd.DataFrame(
             [
                 {
@@ -188,20 +189,13 @@ class TestMonthlyLedger(unittest.TestCase):
             ]
         )
         df_ledger, summary = build_monthly_ledger(df_rec, df_desp, mes_ano="05/2026")
-
-        html_out = build_mural_table_html(df_ledger, summary, mes_label="Maio / 2026", mask_privacy=False)
-        self.assertIn("+ R$ 5.000,00", html_out)
-        self.assertIn("- R$ 1.250,50", html_out)
-        self.assertIn("R$ 3.749,50", html_out)
-        self.assertIn("val-pos", html_out)
-        self.assertIn("val-neg", html_out)
-        self.assertNotIn("<script>alert(1)</script>", html_out)
-        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html_out)
-
-        html_priv = build_mural_table_html(df_ledger, summary, mes_label="Maio / 2026", mask_privacy=True)
-        self.assertIn("+ R$ ••••••", html_priv)
-        self.assertIn("- R$ ••••••", html_priv)
-        self.assertNotIn("5.000,00", html_priv)
+        self.assertAlmostEqual(summary["total_receitas"], 5000.0)
+        self.assertAlmostEqual(summary["total_despesas"], 1250.5)
+        self.assertAlmostEqual(summary["saldo_final"], 3749.5)
+        safe_desc = sanitize_html(df_ledger["descricao"].iloc[0])
+        self.assertNotIn("<script>alert(1)</script>", safe_desc)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", safe_desc)
+        self.assertEqual(format_number(3749.5, is_currency=True, currency="BRL", mask_privacy=True), "R$ ••••••")
 
     def test_previous_month_and_comparison(self):
         self.assertEqual(get_previous_month("05/2026"), "04/2026")
@@ -218,7 +212,7 @@ class TestMonthlyLedger(unittest.TestCase):
         self.assertAlmostEqual(comp["prev_despesas"], 300.0)
         self.assertAlmostEqual(comp["prev_saldo_mes"], 5200.0)
 
-    def test_saldo_inicial_and_opening_row_in_html(self):
+    def test_saldo_inicial_and_opening_balance(self):
         df_ledger, summary = build_monthly_ledger(
             self.df_receitas, self.df_despesas, mes_ano="05/2026", saldo_inicial=1500.0
         )
@@ -226,10 +220,6 @@ class TestMonthlyLedger(unittest.TestCase):
         self.assertAlmostEqual(summary["saldo_inicial"], 1500.0)
         self.assertAlmostEqual(summary["saldo_mes"], 6300.0)
         self.assertAlmostEqual(summary["saldo_final"], 7800.0)
-
-        html_out = build_mural_table_html(df_ledger, summary, mes_label="Maio / 2026")
-        self.assertIn("Saldo Inicial / Caixa Anterior", html_out)
-        self.assertIn("R$ 1.500,00", html_out)
 
     def test_realizado_vs_previsto_and_badge(self):
         df_desp = pd.DataFrame(
@@ -241,9 +231,6 @@ class TestMonthlyLedger(unittest.TestCase):
         df_all, _ = build_monthly_ledger(pd.DataFrame(), df_desp, mes_ano="05/2026", somente_realizados=False)
         self.assertEqual(len(df_all), 2)
         self.assertEqual(df_all["realizado"].tolist(), [True, False])
-
-        html_all = build_mural_table_html(df_all, {"saldo_final": -2800.0, "qtd_total": 2, "qtd_receitas": 0, "qtd_despesas": 2}, "Maio / 2026")
-        self.assertIn("Previsto", html_all)
 
         df_real, _ = build_monthly_ledger(pd.DataFrame(), df_desp, mes_ano="05/2026", somente_realizados=True)
         self.assertEqual(len(df_real), 1)
@@ -311,9 +298,8 @@ class TestMonthlyLedger(unittest.TestCase):
         ]
         self.assertEqual(find_native_table_last_row(rows), 3)
 
-    def test_annual_dossier_and_html(self):
+    def test_annual_dossier_consolidation(self):
         from src.services.monthly_ledger import build_annual_dossier, get_available_years
-        from src.tabs.mural_financeiro import build_annual_dossier_table_html
 
         anos = get_available_years(self.df_receitas, self.df_despesas, incluir_proventos=False)
         self.assertEqual(anos, [2026])
@@ -327,13 +313,7 @@ class TestMonthlyLedger(unittest.TestCase):
         self.assertEqual(dossier["melhor_mes"]["mes_nome"], "Maio")
         self.assertEqual(dossier["mes_mais_caro"]["mes_nome"], "Maio")
         self.assertEqual(dossier["top_categorias"][0]["categoria"], "Moradia")
-
-        html_out = build_annual_dossier_table_html(dossier, mask_privacy=False)
-        self.assertIn("Abril", html_out)
-        self.assertIn("Maio", html_out)
-        self.assertIn("Total 2026", html_out)
-        self.assertIn("+ R$ 15.500,00", html_out)
-        self.assertIn("- R$ 4.000,00", html_out)
+        self.assertEqual(len(dossier["df_meses"]), 2)
 
 
 if __name__ == "__main__":

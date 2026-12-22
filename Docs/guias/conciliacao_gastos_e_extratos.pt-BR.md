@@ -2,7 +2,7 @@
 
 # Guia de Conciliação e Ingestão de Gastos
 
-> **Objetivo:** Instruções operacionais para importar extratos, conciliar faturas de cartão e processar comprovantes na interface do Streamlit.
+> **Objetivo:** Instruções operacionais para importar extratos, conciliar faturas de cartão e processar comprovantes na interface FastAPI + VanillaJS PWA.
 
 ---
 
@@ -24,6 +24,6 @@ A aba é dividida em três submenus:
 
 1. Selecione a **Instituição Financeira** (ex: *Sicredi, Inter, C6, Nubank, 99 Pay, Cartões de Loja*).
 2. Faça o upload do arquivo `.ofx` ou `.csv`.
-3. O parser dedicado processa os sinais e nomes das colunas, exibindo a tabela na grade interativa (`st.data_editor`).
+3. O parser dedicado processa os sinais e nomes das colunas, exibindo a tabela na grade interativa **Tabulator** (100% offline).
 4. **Verificação de Duplicatas:** Transações que já constam no banco de dados local ou na planilha são sinalizadas automaticamente para evitar lançamentos duplicados.
 5. Revise categorias, contas e clique em **Confirmar e Gravar Lançamentos**.

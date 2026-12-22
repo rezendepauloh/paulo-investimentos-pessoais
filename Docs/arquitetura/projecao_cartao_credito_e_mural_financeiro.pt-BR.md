@@ -13,7 +13,7 @@
 ## 1. Controle de Parcelas & Projeção de Cartão de Crédito
 
 - **Serviço:** `src/services/credit_card_projection.py`
-- **Interface:** `src/tabs/cartao_credito.py`
+- **Interface:** `src/api/routers/cartao_credito.py` e `web/js/views/cartao_credito.js`
 - **Testes Unitários:** `tests/unit/test_credit_card_projection.py`
 
 ### 1.1 Extração de Parcelamentos (`extract_installment_info`)
@@ -49,7 +49,7 @@ A aba sincroniza a visualização ativa via parâmetro `subtab_cartao`:
 ## 2. Mural Financeiro da Casa (Extrato Mensal Consolidado)
 
 - **Serviço:** `src/services/monthly_ledger.py`
-- **Interface:** `src/tabs/mural_financeiro.py`
+- **Interface:** `src/api/routers/mural_financeiro.py` e `web/js/views/mural_financeiro.js`
 - **Testes Unitários:** `tests/unit/test_monthly_ledger.py`
 
 ### 2.1 Consolidação Cronológica Linha a Linha

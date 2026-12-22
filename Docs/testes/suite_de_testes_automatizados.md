@@ -27,6 +27,7 @@ The test suite covers financial business rules, return calculations, hash-based 
   - `test_portfolio_health.py`: Portfolio health diagnostics.
   - `test_fundamental_analysis.py`: Fundamental indicators validation.
   - `test_async_tasks.py`: Background async task lifecycle, duplicate guard, and error capture.
+  - `test_cache.py`: Thread-safe TTL/resource caching, DataFrame key hashing, copy isolation, and zero-Streamlit guardrail for `src/services/`.
   - `test_data_loader.py`: Monetary sanitization (`clean_currency`), Native Table detection, and anti-Formula Injection protection.
   - `test_ai_allocator.py`: Gemini initialization and allocation recommendation generation with mocks.
   - `test_pluggy_service.py`: Fail-Closed authentication, JWT caching, and Open Finance transaction normalization with mocks.
@@ -34,6 +35,10 @@ The test suite covers financial business rules, return calculations, hash-based 
   - `test_recurring_forecast.py`: Recurring income and expense forecasting.
   - `test_versioning.py`: SemVer format validation in `VERSION`, manifest synchronization, and version bump enforcement on functional changes.
 - **Integration Tests (`tests/integration/`):**
+  - `test_api_phase1.py`: FastAPI REST/SSE layer, Fail-Closed auth (`401`/`503`), Host Header rejection (`403`), Double-Submit CSRF protection, strict self-hosted CSP, Configurações endpoints, and zero-CDN PWA shell assets.
+  - `test_api_phase2.py`: Phase 2 FastAPI endpoints (`visao_geral`, `mural_financeiro`, `cartao_credito`, `extratos`), auth enforcement, and offline JS view delivery.
+  - `test_api_phase3.py`: Phase 3 FastAPI endpoints (`desempenho`, `fundamentalista`, `consultoria_ia`), geometric TWR rebasing, ticker whitelist validation, CSRF protection, and offline JS view delivery.
+  - `test_api_phase4.py`: Phase 4 FastAPI endpoints (`importar_gastos` multipart CSV/receipt upload, SHA-256 dedup & commit; `editor_planilhas` whitelist, read, CSRF-protected bidirectional save) and offline JS view delivery.
   - `test_data_flow.py`: End-to-end reading, sanitization, and synchronization flow.
   - `test_security_audit.py`: Continuous secret scanning across `git ls-files`, Fail-Closed script validation (`00-iniciar.sh`, `remover_linha_eztc.py`), infrastructure hardening checks, and file permission checks (`.env` `chmod 600`).
   - `test_docs_governance.py`: Automated **Docs as Code** barrier — validates bilingual parity (`scripts/check-docs-i18n.sh`), indexing of `Docs/` in `Docs/README.md`, `Docs/README.pt-BR.md`, `README.md`, and `README.pt-BR.md`, module/script/test coverage in primary docs, relative Markdown link integrity in both languages, `# H1` heading presence in every `.md` and `.pt-BR.md` in `Docs/`, and sync between environment variables read in code and `.env.example`.

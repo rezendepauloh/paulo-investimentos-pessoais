@@ -52,7 +52,7 @@ class TestVersioning(unittest.TestCase):
         functional_changes = [
             f
             for f in changed_files
-            if f.startswith("src/") or f == "dashboard.py"
+            if f.startswith(("src/", "web/"))
         ]
         if functional_changes and "VERSION" not in changed_files:
             self.fail(

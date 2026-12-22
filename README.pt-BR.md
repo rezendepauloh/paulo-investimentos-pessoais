@@ -5,7 +5,8 @@
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.40+-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![PWA Offline](https://img.shields.io/badge/PWA-100%25_Offline-00E676?style=for-the-badge&logo=pwa&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-Local%20Cache-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![Google Sheets](https://img.shields.io/badge/Google%20Sheets-Source%20of%20Truth-34A853?style=for-the-badge&logo=googlesheets&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Vision%20%26%20AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
@@ -46,7 +47,7 @@
 
 ## 🎯 1. Visão Geral
 
-O **Paulo Investimentos Pessoais** é um ecossistema completo de engenharia financeira e inteligência patrimonial desenvolvido em **Python** com **Streamlit**, desenhado para unificar a gestão de investimentos (Ações Brasil, FIIs, Stocks/ETFs EUA e Renda Fixa) com o controle orçamentário mensal e anual.
+O **Paulo Investimentos Pessoais** é um ecossistema completo de engenharia financeira e inteligência patrimonial desenvolvido em **Python (FastAPI)** com **VanillaJS + PWA 100% Offline** (zero CDNs), desenhado para unificar a gestão de investimentos (Ações Brasil, FIIs, Stocks/ETFs EUA e Renda Fixa) com o controle orçamentário mensal e anual.
 
 A plataforma combina a flexibilidade do **Google Sheets** (como repositório perene na nuvem) com o poder analítico e a velocidade do **SQLite local**, permitindo consolidações instantâneas, conciliações inteligentes de extratos bancários com parsers dedicados e consultoria automatizada de alocação através do **Google Gemini**.
 
@@ -65,7 +66,7 @@ flowchart TD
 
     subgraph DockerCompose["Docker Compose Stack"]
         subgraph AppContainer["paulo-investimentos-app (Python 3.12-slim)"]
-            ST["Interface Web Streamlit (dashboard.py)"]
+            ST["FastAPI + VanillaJS PWA Offline (src/api/ & web/)"]
             DL["Data Loader & Delta Sync"]
             Analytics["Motor de Rentabilidade TWR"]
             Parsers["Dispatcher de Parsers Dedicados"]
@@ -125,10 +126,10 @@ flowchart TD
 - **OCR Multimodal:** Leitura de comprovantes de pagamento e Pix via **Gemini Vision** com parsing estruturado via Pydantic.
 - **Parsers Dedicados por Banco:** Padrão Strategy para arquivos `.OFX` e `.CSV` com regras específicas de sinais e cabeçalhos para:
   - 🏦 Sicredi, Banco Inter, C6 Bank, Nubank, 99 Pay, Mercado Pago, XP/B3 e Cartões de Loja (Vuon/Renner).
-- **Detecção de Duplicidades:** Assinatura digital SHA-256 por transação para identificação de lançamentos repetidos no `st.data_editor`.
+- **Detecção de Duplicidades:** Assinatura digital SHA-256 por transação para identificação de lançamentos repetidos na grade interativa **Tabulator**.
 
 ### 3.7 Editor Interativo de Dados & Planilhas
-- Grade editável (`st.data_editor`) para revisão, ajuste em lote e conciliação direta com gravação atômica no SQLite e Google Sheets.
+- Grade editável **Tabulator** (100% offline em `web/vendor/`) para revisão, ajuste em lote e conciliação direta com gravação atômica no SQLite e Google Sheets.
 
 ### 3.8 Configurações do Sistema & Diagnósticos
 - Monitoramento de status de conexões e APIs (Google Sheets, Gemini, Pluggy, Yahoo Finance).
@@ -151,9 +152,8 @@ paulo-investimentos-pessoais/
 ├── 00-iniciar.cmd              # Atalho de execução rápida para Windows
 ├── 00-iniciar.sh               # Inicializador para Linux / WSL (Docker Compose)
 ├── AGENTS.md                   # Diretrizes universais para agentes autônomos
-├── dashboard.py                # Ponto de entrada e orquestrador principal do Streamlit
-├── Dockerfile                  # Container Python 3.12-slim-bookworm otimizado
-├── docker-compose.yml          # Orquestração do app Streamlit de desenvolvimento (porta 8502)
+├── Dockerfile                  # Container Python 3.12-slim-bookworm + uv + Uvicorn
+├── docker-compose.yml          # Orquestração do app FastAPI + PWA de desenvolvimento (porta 8502)
 ├── docker-compose.server.yml   # Orquestração para servidor de produção / homelab
 ├── pyproject.toml              # Dependências gerenciadas via uv
 ├── uv.lock                     # Lockfile determinístico (uv)
@@ -183,13 +183,14 @@ paulo-investimentos-pessoais/
 │   └── tabs/                   # Logs específicos de cada aba/módulo
 │
 ├── src/                        # Código-fonte modular da aplicação
-│   ├── components/             # Componentes de UI reutilizáveis (header, sidebar, status_banner)
+│   ├── api/                    # Camada FastAPI REST/SSE (main.py, auth.py, dependencies.py, routers/{tasks,configuracoes,visao_geral,mural_financeiro,cartao_credito,extratos,desempenho,fundamentalista,consultoria_ia,importar_gastos,editor_planilhas}.py)
 │   ├── database/               # Camada de persistência SQLite (db_manager.py)
 │   ├── services/               # Motores de cálculo, conectores e inteligência
 │   │   ├── parsers/            # Parsers dedicados por instituição bancária
 │   │   ├── data_loader.py      # Carga e sanitização Google Sheets / SQLite
 │   │   ├── analytics.py        # Motor de cálculos TWR, cotações e benchmarks
 │   │   ├── async_tasks.py      # Gerenciador de tarefas em segundo plano (Background Worker)
+│   │   ├── cache.py            # Cache TTL e de recursos em memória thread-safe (sem dependência de UI)
 │   │   ├── credit_card_projection.py # Projeção de parcelas de cartão de crédito e solvência
 │   │   ├── fundamental_analysis.py   # Indicadores fundamentalistas e demonstrativos
 │   │   ├── monthly_ledger.py   # Consolidação mensal de entradas, saídas e saldo acumulado
@@ -198,14 +199,16 @@ paulo-investimentos-pessoais/
 │   │   ├── deduplication.py    # Gerador de hash SHA-256 e detector de duplicidades
 │   │   ├── ingestion_parser.py # Ingestão de extratos OFX, CSV e OCR multimodal
 │   │   └── pluggy_service.py   # Conector com Open Finance (Pluggy API)
-│   ├── tabs/                   # Telas / Abas modulares do painel Streamlit (incl. cartao_credito.py)
 │   └── utils/                  # Utilitários compartilhados (formatting, logger, security)
+│
+├── web/                        # Frontend VanillaJS + PWA Offline (bibliotecas vendored em web/vendor/)
 │
 ├── scripts/                    # Scripts utilitários de diagnóstico, manutenção e migração
 │   ├── auto_ajustar_splits.py  # Script de reconciliação de desdobramentos de ações
 │   ├── check-docs-i18n.sh      # Validador automático de paridade bilíngue (EN + PT-BR)
 │   ├── corrigir_planilha.py    # Sanitização e correção em lote de registros
 │   ├── diagnostico.py          # Validação de integridade do ambiente e banco
+│   ├── download_libs.py        # Download de bibliotecas frontend e fontes WOFF2 100% offline (Zero CDN)
 │   └── remover_linha_eztc.py   # Remoção cirúrgica de lançamento distorcido na planilha
 │
 └── tests/                      # Suíte de testes automatizados
@@ -248,8 +251,10 @@ A interface web estará disponível localmente em: **`http://127.0.0.1:8502`** (
 
 | Flag | Aliases | Ação |
 | :--- | :--- | :--- |
-| `--start` | `-s` | Inicia o Painel de Investimentos via Docker Compose |
+| `--start` | `-s` | Inicia o Painel FastAPI + PWA Offline via Docker Compose |
 | `--build` | `-b` | Reconstrói a imagem Docker e inicia o painel |
+| `--api` | — | Alias para `--start` (inicia o painel FastAPI + PWA Offline) |
+| `--download-libs` | `-dl` | Baixa bibliotecas frontend e fontes 100% offline em `web/vendor/` (`scripts/download_libs.py`) |
 | `--diagnostico` | `--diag` | Executa o script de diagnóstico da carteira (`scripts/diagnostico.py`) |
 | `--test` | `--tests`, `-t` | Executa a suíte completa de testes automatizados (`tests/run_all.py`) |
 | `--rebuild` | `-r` | Reconstrói a imagem Docker do zero (`--no-cache`) |

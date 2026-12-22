@@ -1,11 +1,14 @@
 [project]
 name = "paulo-investimentos-pessoais"
-version = "1.1.2"
-description = "Plataforma e ecossistema analítico financeiro desenvolvido em Python com Streamlit para gestão patrimonial, acompanhamento de carteira e controle orçamentário."
+version = "2.0.0"
+description = "Plataforma analítica financeira em Python com FastAPI, VanillaJS e PWA 100% Offline para gestão patrimonial, acompanhamento de carteira e controle orçamentário."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "streamlit>=1.30.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",
+    "httpx>=0.27.0",
     "pandas>=2.0.0",
     "yfinance>=0.2.35",
     "google-generativeai>=0.3.2",

@@ -2,7 +2,7 @@
 
 # Expense Reconciliation & Ingestion Guide
 
-> **Objective:** Operational instructions for importing bank statements, reconciling credit card bills, and processing receipts in the Streamlit interface.
+> **Objective:** Operational instructions for importing bank statements, reconciling credit card bills, and processing receipts in the FastAPI + VanillaJS PWA interface.
 
 ---
 
@@ -24,6 +24,6 @@ The tab is divided into three submenus:
 
 1. Select the **Financial Institution** (e.g., *Sicredi, Inter, C6, Nubank, 99 Pay, Store Cards*).
 2. Upload the `.ofx` or `.csv` file.
-3. The dedicated parser normalizes signs and column names, displaying the table in the interactive grid (`st.data_editor`).
+3. The dedicated parser normalizes signs and column names, displaying the table in the interactive **Tabulator** grid (100% offline).
 4. **Duplicate Check:** Transactions already present in the local database or spreadsheet are automatically flagged to prevent duplicate entries.
 5. Review categories and accounts, then click **Confirm and Save Entries**.

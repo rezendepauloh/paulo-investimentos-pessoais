@@ -3,7 +3,7 @@
 # 📚 Documentação Técnica — Paulo Investimentos Pessoais
 
 > **Central unificada de documentação de engenharia, arquitetura, manuais operacionais e guias do sistema.**  
-> Plataforma e ecossistema analítico financeiro desenvolvido em **Python** com **Streamlit**, desenhado para gestão patrimonial, inteligência financeira, acompanhamento de carteira e controle orçamentário.
+> Plataforma e ecossistema analítico financeiro desenvolvido em **Python (FastAPI)** com **VanillaJS + PWA 100% Offline**, desenhado para gestão patrimonial, inteligência financeira, acompanhamento de carteira e controle orçamentário.
 
 ---
 

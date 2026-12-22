@@ -5,7 +5,7 @@
 <!-- doc-ref: src/services/portfolio_health.py::calculate_portfolio_health_indicators -->
 <!-- doc-ref: src/services/async_tasks.py::get_task_state -->
 
-> **Objetivo:** Documentar o motor de diagnóstico de saúde financeira da carteira (`portfolio_health.py`) e a arquitetura de execução de tarefas em segundo plano com atualização leve (`async_tasks.py` + `status_banner.py`).
+> **Objetivo:** Documentar o motor de diagnóstico de saúde financeira da carteira (`portfolio_health.py`) e a arquitetura de execução de tarefas em segundo plano com streaming SSE (`async_tasks.py` + `src/api/routers/tasks.py`).
 
 ---
 
@@ -32,14 +32,14 @@ A função `calculate_portfolio_health_indicators` cruza posições atuais (`df_
 ## 2. Processamento Assíncrono em Segundo Plano
 
 - **Serviço:** `src/services/async_tasks.py`
-- **Componente de UI:** `src/components/status_banner.py`
+- **API & Componente de UI:** `src/api/routers/tasks.py` (SSE `/api/tasks/stream`) e `web/js/app.js` (`#async-tasks-banner`)
 
 ### 2.1 Background Worker (`async_tasks.py`)
-Para evitar que operações pesadas (cálculo de série histórica TWR, carga de cotações via `yfinance` ou sincronizações extensas) congelem a navegação do Streamlit:
+Para evitar que operações pesadas (cálculo de série histórica TWR, carga de cotações via `yfinance` ou sincronizações extensas) bloqueiem a navegação web:
 - Mantém um registro global de tarefas em memória (`_TASKS`) protegido por `threading.Lock()`.
 - Expõe controle de estado thread-safe: `get_task_state`, `is_task_running`, `get_task_result`, `set_task_result`, `clear_task_state` e leitura de logs parciais (`get_task_logs`).
 
-### 2.2 Banner de Progresso sem Recarga Global (`status_banner.py`)
+### 2.2 Banner de Progresso em Tempo Real via SSE (`src/api/routers/tasks.py`)
 O componente `render_async_task_expander` exibe um `st.expander` recolhível enquanto a tarefa estiver ativa:
-- Utiliza `@st.fragment(run_every="2s")` para atualizar apenas o bloco de logs a cada 2 segundos, mantendo o restante da interface totalmente responsiva.
+- Utiliza **Server-Sent Events (SSE)** em `/api/tasks/stream` para transmitir status e logs em tempo real sem polling, mantendo toda a interface PWA totalmente responsiva.
 - Ao detectar a conclusão da tarefa, exibe uma notificação (`st.toast`) e dispara um único `st.rerun()` para atualizar gráficos e tabelas automaticamente.

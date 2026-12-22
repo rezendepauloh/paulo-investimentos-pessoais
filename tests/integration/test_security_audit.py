@@ -144,11 +144,11 @@ class TestSecurityAudit(unittest.TestCase):
         dev_compose = (ROOT_DIR / "docker-compose.yml").read_text(encoding="utf-8")
         self.assertNotIn(".:/app", dev_compose, "Mount amplo .:/app expõe .env e .git ao container")
 
-        st_config = (ROOT_DIR / ".streamlit" / "config.toml").read_text(encoding="utf-8")
-        self.assertIn('address = "127.0.0.1"', st_config)
-        self.assertIn("enableCORS = true", st_config)
-        self.assertIn("enableXsrfProtection = true", st_config)
-        self.assertIn("showErrorDetails = false", st_config)
+        self.assertIn("uvicorn src.api.main:app", dockerfile)
+        self.assertIn("/api/health", dockerfile)
+        auth_src = (ROOT_DIR / "src" / "api" / "auth.py").read_text(encoding="utf-8")
+        self.assertIn("httponly=True", auth_src)
+        self.assertIn("default-src 'self'", auth_src)
 
         init_sh = (ROOT_DIR / "00-iniciar.sh").read_text(encoding="utf-8")
         self.assertNotIn("chmod 777", init_sh)
@@ -158,7 +158,8 @@ class TestSecurityAudit(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as tmpdir:
             for idx, py_rel in enumerate((
-                "dashboard.py",
+                "src/api/main.py",
+                "src/api/auth.py",
                 "src/utils/security.py",
                 "src/utils/logger.py",
                 "src/database/db_manager.py",

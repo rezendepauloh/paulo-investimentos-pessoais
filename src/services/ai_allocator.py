@@ -1,7 +1,6 @@
 import os
 import google.generativeai as genai
 import pandas as pd
-import streamlit as st
 from .analytics import get_usd_brl_rate
 from src.utils.logger import get_logger
 
@@ -20,7 +19,7 @@ def initialize_gemini():
         genai.configure(api_key=api_key)
         return True
     except Exception as e:
-        st.error(f"Erro ao inicializar o Google Gemini: {e}")
+        logger.error(f"Erro ao inicializar o Google Gemini: {e}")
         return False
 
 def generate_allocation_tips(df_holdings, df_receitas, df_despesas, df_dividendos, df_orders=None):

@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        APP_VERSION: ${APP_VERSION:-1.1.1}
+        APP_VERSION: ${APP_VERSION:-2.0.0}
     container_name: paulo_investimentos_app
     restart: unless-stopped
     security_opt:
@@ -12,33 +12,24 @@ services:
     cap_drop:
       - ALL
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${STREAMLIT_PORT:-8502}:${STREAMLIT_PORT:-8502}"
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8502}:${PORT:-8502}"
     env_file:
       - .env
     environment:
-      - STREAMLIT_PORT=${STREAMLIT_PORT:-8502}
-      - STREAMLIT_SERVER_PORT=${STREAMLIT_PORT:-8502}
-      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
-      - STREAMLIT_SERVER_HEADLESS=true
+      - PORT=${PORT:-8502}
       - TZ=America/Campo_Grande
       - HOST_IP=${HOST_IP:-localhost}
       - REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
       - SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
     volumes:
       - ./src:/app/src:ro
-      - ./dashboard.py:/app/dashboard.py:ro
-      - ./assets:/app/assets:ro
-      - ./.streamlit:/app/.streamlit:ro
+      - ./web:/app/web:ro
+      - ./VERSION:/app/VERSION:ro
       - ./data:/app/data
       - ./logs:/app/logs
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:${STREAMLIT_PORT:-8502}/_stcore/health"]
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:${PORT:-8502}/api/health"]
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 15s
-
-
-
-
-

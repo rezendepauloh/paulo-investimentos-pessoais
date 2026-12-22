@@ -38,7 +38,7 @@ Ou diretamente via Docker Compose:
 docker compose up -d --build
 ```
 
-A aplicação estará disponível localmente em: **`http://127.0.0.1:8502`** (ou na porta definida em `STREAMLIT_PORT`).
+A aplicação estará disponível localmente em: **`http://127.0.0.1:8502`** (ou na porta definida em `PORT`).
 
 > **Nota sobre permissões do host:** Caso execuções antigas como `root` tenham deixado `data/` ou `logs/` com propriedade `root:root`, corrija no host antes de iniciar o contêiner `appuser` (UID `10001`):
 > ```bash

@@ -26,7 +26,7 @@
 - Creation of the `src/services/parsers/` package with a per-bank Strategy/Dispatcher architecture.
 - Dedicated parsers for Sicredi, Inter, C6 Bank, Nubank, 99 Pay, Mercado Pago, B3, and store cards (Vuon/Renner).
 - Multimodal receipt ingestion via Gemini Vision with structured extraction (Pydantic).
-- Real-time duplicate entry detection and prevention via SHA-256 hashing in `st.data_editor`.
+- Real-time duplicate entry detection and prevention via SHA-256 hashing in the interactive **Tabulator** grid.
 
 ### Performance Engine & Benchmarks
 - Share-based historical returns (**TWR**).

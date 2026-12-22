@@ -12,7 +12,7 @@
 
 **Paulo Investimentos Pessoais** is a complete ecosystem for wealth management, financial intelligence, and budget control. The system integrates:
 
-1. **Dashboard & Financial Visualization (Streamlit + Plotly):**
+1. **Dashboard & Financial Visualization (FastAPI + VanillaJS + Plotly.js Offline + PWA):**
    - **Overview:** Net worth balance, asset class distribution (Brazilian Stocks, FIIs, US Stocks/ETFs, Fixed Income), goal tracking, and recent budget cash flow.
    - **Portfolio Performance:** Share-based historical return calculation (**TWR - Time-Weighted Rate of Return**), official splits, and direct comparison against market benchmarks (CDI, IPCA, IPCA+6%, Ibovespa, S&P 500).
    - **Statements & Entries:** Analytical visualization and granular filtering of income, expenses, contributions, and dividends.
@@ -56,7 +56,7 @@ Each commercial bank, credit union, or brokerage (Inter, Sicredi, C6, Nubank, XP
 
 To achieve a **100% accurate, error-free experience tailored to the user's reality**, ingestion follows the **Strategy / Per-Institution Dispatcher Pattern**.
 
-### 3.1. User Experience (Streamlit UI)
+### 3.1. User Experience (FastAPI + VanillaJS PWA)
 
 In the **Intelligent Ingestion & Expense Reconciliation** tab:
 1. Before uploading files or images, the user sees a visual selector:
@@ -116,7 +116,7 @@ src/services/parsers/
 ### 4.1. Current Status (Completed ✅)
 - [x] **Base Architecture**: Implemented `src/services/parsers/base_parser.py` and the `BaseBankParser` contract.
 - [x] **Central Dispatcher**: Implemented `src/services/parsers/__init__.py` with `parse_bank_file()`, central registry, and safe fallback to `GenericBankParser`.
-- [x] **UI with Visual Selector & Contextual Tips**: Added bank institution selector with dynamic tip boxes in `src/tabs/importar_gastos.py`.
+- [x] **UI with Visual Selector & Contextual Tips**: Added bank institution selector with dynamic tip boxes in `web/js/views/importar_gastos.js` and `src/api/routers/importar_gastos.py`.
 - [x] **Consolidated Production Parsers**:
   - `SicrediParser` (`src/services/parsers/sicredi_parser.py`): `;` delimiter, latin-1/windows-1252 encoding, operational prefix sanitization (`PIX ENVIADO`, `COMPRA CARTAO DEB`), automatic normalization to Account = 'Sicredi'.
   - `NubankParser` (`src/services/parsers/nubank_parser.py`): Support for credit card statements (`date`, `category`, `title`, `amount`), sign inversion for payments/refunds, and Account = 'Nubank'.
@@ -129,7 +129,7 @@ src/services/parsers/
   - `Pay99Parser` (`src/services/parsers/pay99_parser.py`)
 - [x] **Asynchronous Loading & Log Accordion (Workbench Pattern)**:
   - Implemented `src/services/async_tasks.py` for non-blocking background thread execution with log and elapsed-time tracking.
-  - Created `src/components/status_banner.py` (`render_async_task_expander`) with smooth 2s auto-refresh via `@st.fragment` and `st.toast` completion notification.
+  - Implemented real-time SSE streaming in `src/api/routers/tasks.py` (`/api/tasks/stream`) with reactive `#async-tasks-banner` and toast notifications in `web/js/app.js`.
   - Sidebar Google Sheets sync and heavy historical return reconstruction (10 years / BCB) decoupled from initial startup, enabling 100% immediate and responsive access to Overview and all other tabs.
 
 ### 4.2. Next Steps for Gradual Evolution

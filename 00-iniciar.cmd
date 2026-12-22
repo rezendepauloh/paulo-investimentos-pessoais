@@ -30,7 +30,7 @@ echo         PAULO INVESTIMENTOS -- DASHBOARD FINANCEIRO
 echo ================================================================
 echo.
 echo   Escolha uma opcao:
-echo   1 - Iniciar Painel de Investimentos (Streamlit Dashboard)
+echo   1 - Iniciar Painel FastAPI + PWA Offline
 echo   2 - Reconstruir Docker Compose (--no-cache)
 echo   3 - Executar Diagnostico da Carteira Historica
 echo   4 - Executar Suite de Testes Automatizados
@@ -74,7 +74,10 @@ if exist ".env" (
         set "VAL=%%j"
         if not "!KEY!"=="" (
             for /f "tokens=* delims= " %%k in ("!KEY!") do set "KEY=%%k"
-            if "!KEY!"=="STREAMLIT_PORT" (
+            if "!KEY!"=="PORT" (
+                for /f "tokens=* delims= " %%v in ("!VAL!") do set "PORT=%%v"
+            )
+            if "!KEY!"=="STREAMLIT_PORT" if "!PORT!"=="8502" (
                 for /f "tokens=* delims= " %%v in ("!VAL!") do set "PORT=%%v"
             )
         )

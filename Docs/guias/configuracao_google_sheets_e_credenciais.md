@@ -41,6 +41,6 @@ Core parameters:
 - `DASHBOARD_AUTH_PASSWORD_HASH`: PBKDF2-HMAC-SHA256 hash of the dashboard password (generate via `python3 -c "from src.utils.security import hash_password_pbkdf2; print(hash_password_pbkdf2('YOUR_PASSWORD'))"`).
 - `DASHBOARD_SESSION_SECRET`: Random HMAC secret (`python3 -c "import secrets; print(secrets.token_hex(32))"`).
 - `ALLOWED_HOSTS`: Comma-separated list of authorized `Host` headers (e.g., `localhost,127.0.0.1`).
-- `STREAMLIT_PORT`: Local web interface port (default: `8502`, bound to `127.0.0.1`).
+- `PORT`: Local FastAPI + PWA web interface port (default: `8502`, bound to `127.0.0.1`).
 - `PLUGGY_CLIENT_ID` / `PLUGGY_CLIENT_SECRET`: Open Finance credentials (optional).
 - `HOMELAB_HOST` / `HOMELAB_USER` / `HOMELAB_DEST_DIR`: Required when using remote deployment (`./00-iniciar.sh --deploy`).

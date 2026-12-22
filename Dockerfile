@@ -46,35 +46,26 @@ RUN uv sync --frozen --no-dev --no-install-project
 RUN groupadd --gid 10001 appgroup \
     && useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --create-home appuser
 
-# Copia o restante da aplicação com permissões restritas (segredos excluídos via .dockerignore)
+# Copia a aplicação e baixa bibliotecas frontend 100% offline em web/vendor/ (Zero CDN)
 COPY --chown=appuser:appgroup . .
-RUN mkdir -p /app/data /app/logs \
-    && chown appuser:appgroup /app /app/data /app/logs \
+RUN python scripts/download_libs.py \
+    && mkdir -p /app/data /app/logs \
+    && chown -R appuser:appgroup /app/web/vendor /app/data /app/logs \
     && chmod 750 /app/data /app/logs
 
 USER appuser
 
-ARG STREAMLIT_PORT=8502
-ENV STREAMLIT_PORT=${STREAMLIT_PORT}
+ARG PORT=8502
+ENV PORT=${PORT}
 
-# Expõe a porta padrão do Streamlit
-EXPOSE ${STREAMLIT_PORT}
+# Expõe a porta HTTP do servidor FastAPI + PWA Offline
+EXPOSE ${PORT}
 
-# Variáveis padrão de execução do Streamlit (bind interno no namespace do contêiner; host restringe em 127.0.0.1)
-ENV STREAMLIT_SERVER_PORT=${STREAMLIT_PORT} \
-    STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
-    STREAMLIT_SERVER_HEADLESS=true
-
-# Healthcheck para monitorar o status do Streamlit
+# Healthcheck nativo da API FastAPI
 HEALTHCHECK --interval=10s --timeout=5s --start-period=15s --retries=3 \
-    CMD curl --fail http://127.0.0.1:${STREAMLIT_PORT}/_stcore/health || exit 1
+    CMD curl --fail http://127.0.0.1:${PORT}/api/health || exit 1
 
-# Comando padrão de inicialização
-ARG APP_VERSION=dev
+ARG APP_VERSION=2.0.0
 LABEL org.opencontainers.image.version="${APP_VERSION}"
-CMD ["streamlit", "run", "dashboard.py"]
 
-
-
-
-
+CMD ["sh", "-c", "exec uvicorn src.api.main:app --host 0.0.0.0 --port ${PORT:-8502}"]

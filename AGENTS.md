@@ -6,10 +6,10 @@ Este documento centraliza as diretrizes arquiteturais, padrões de engenharia de
 
 ## 🎯 1. Visão Geral e Propósito do Projeto
 
-O **Paulo Investimentos Pessoais** é uma plataforma e ecossistema analítico financeiro desenvolvido em **Python** com **Streamlit**, desenhado para gestão patrimonial, inteligência financeira, acompanhamento de carteira e controle orçamentário.
+O **Paulo Investimentos Pessoais** é uma plataforma e ecossistema analítico financeiro desenvolvido em **Python (FastAPI)** com **VanillaJS + PWA 100% Offline**, desenhado para gestão patrimonial, inteligência financeira, acompanhamento de carteira e controle orçamentário.
 
 ### Principais Capacidades:
-- **Painel Patrimonial & Visualização (Streamlit + Plotly):** Saldo patrimonial líquido, distribuição por classe de ativos (Ações BR, FIIs, Stocks/ETFs EUA, Renda Fixa), acompanhamento de metas orçamentárias e fluxo de caixa.
+- **Painel Patrimonial & Visualização (FastAPI + VanillaJS + Plotly.js Offline + PWA):** Saldo patrimonial líquido, distribuição por classe de ativos (Ações BR, FIIs, Stocks/ETFs EUA, Renda Fixa), acompanhamento de metas orçamentárias, fluxo de caixa e consulta offline via Service Worker + IndexedDB (zero CDNs).
 - **Cálculo de Desempenho & Benchmarks:** Rentabilidade histórica por cotas (**TWR - Time-Weighted Rate of Return**), splits oficiais e comparativo direto contra benchmarks de mercado (**CDI, IPCA, Ibovespa e S&P 500**) a partir de APIs financeiras e cotações em tempo real (`yfinance`).
 - **Análise Fundamentalista:** Balanço Patrimonial, DRE e Fluxo de Caixa histórico importados automaticamente para múltiplos anos/trimestres.
 - **Consultoria por Inteligência Artificial:** Recomendações didáticas de alocação de carteira baseadas em princípios financeiros modernos via **Google Gemini**.
@@ -89,16 +89,12 @@ paulo-investimentos-pessoais/
 ├── 00-iniciar.cmd              # Atalho de execução rápida para Windows
 ├── 00-iniciar.sh               # Inicializador para Linux / WSL (Docker Compose)
 ├── AGENTS.md                   # Diretrizes universais para agentes autônomos (este arquivo)
-├── dashboard.py                # Ponto de entrada e orquestrador principal do Streamlit
-├── Dockerfile                  # Container Python 3.12-slim-bookworm otimizado
-├── docker-compose.yml          # Orquestração do app Streamlit de desenvolvimento (porta 8502)
+├── Dockerfile                  # Container Python 3.12-slim-bookworm + uv + Uvicorn
+├── docker-compose.yml          # Orquestração do app FastAPI + PWA de desenvolvimento (porta 8502)
 ├── docker-compose.server.yml   # Orquestração para servidor de produção / homelab
 ├── pyproject.toml              # Dependências e metadados do projeto (gerenciados via uv)
 ├── uv.lock                     # Lockfile determinístico de dependências (uv)
 ├── cspell.json                 # Dicionário de termos do verificador ortográfico
-│
-├── assets/                     # Recursos visuais e estilização
-│   └── css/styles.css          # Design system, glassmorphism e tema escuro
 │
 ├── data/                       # Armazenamento local de credenciais e bancos
 │   ├── credentials.json        # Chave de Serviço Google Cloud (ignorado no Git)
@@ -113,10 +109,22 @@ paulo-investimentos-pessoais/
 │   └── tabs/                   # Logs específicos de cada aba/módulo
 │
 ├── src/                        # Código-fonte modular da aplicação
-│   ├── components/             # Componentes de UI reutilizáveis
-│   │   ├── header.py           # Header da aplicação com popover/drawer de navegação
-│   │   ├── sidebar.py          # Barra lateral com seletores de ano, conexões e status
-│   │   └── status_banner.py    # Accordion de progresso em segundo plano via @st.fragment
+│   ├── api/                    # Camada HTTP FastAPI (REST/SSE) + Auth Fail-Closed
+│   │   ├── main.py             # Factory create_app(), middlewares (Host/CSP) e shell PWA
+│   │   ├── auth.py             # Cookies HttpOnly, Double-Submit CSRF e Fail-Closed Auth
+│   │   ├── dependencies.py     # Estado de runtime compartilhado (use_mock, versão, caminhos)
+│   │   └── routers/            # Endpoints modulares da API
+│   │       ├── tasks.py        # Status e streaming SSE (/api/tasks/stream) de background tasks
+│   │       ├── configuracoes.py # Configurações, sincronizações e diagnósticos (/api/config/*)
+│   │       ├── visao_geral.py  # Patrimônio, saúde financeira, alocação e fluxo (/api/visao-geral/*)
+│   │       ├── mural_financeiro.py # Mural mensal linha a linha e dossiê anual (/api/mural/*)
+│   │       ├── cartao_credito.py # Projeção de parcelas e solvência (/api/cartao/*)
+│   │       ├── extratos.py     # Extratos de receitas, despesas, dividendos e ordens (/api/extratos/*)
+│   │       ├── desempenho.py   # Rentabilidade TWR, benchmarks BCB/Yahoo e ganho real (/api/desempenho/*)
+│   │       ├── fundamentalista.py # Indicadores ADC, demonstrativos e proventos FIIs (/api/fundamentalista/*)
+│   │       ├── consultoria_ia.py # Consultoria estratégica de alocação via Gemini (/api/consultoria-ia/*)
+│   │       ├── importar_gastos.py # Ingestão OCR/OFX/CSV/Pluggy, reconciliação B3 e commit (/api/importar/*)
+│   │       └── editor_planilhas.py # Edição bidirecional de planilhas e SQLite (/api/editor/*)
 │   ├── database/               # Camada de persistência local SQLite
 │   │   └── db_manager.py       # Gestão de conexões, delta sync, criação de tabelas e índices
 │   ├── services/               # Regras de negócio, integrações e cálculo
@@ -136,6 +144,7 @@ paulo-investimentos-pessoais/
 │   │   ├── data_loader.py      # Carga e sanitização Google Sheets / SQLite
 │   │   ├── analytics.py        # Motor de cálculos TWR, cotações e benchmarks
 │   │   ├── async_tasks.py      # Gerenciador de tarefas em segundo plano (Background Worker)
+│   │   ├── cache.py            # Cache TTL e de recursos em memória thread-safe (sem dependência de UI)
 │   │   ├── credit_card_projection.py # Projeção de parcelas de cartão de crédito e solvência
 │   │   ├── fundamental_analysis.py   # Indicadores fundamentalistas e demonstrativos
 │   │   ├── monthly_ledger.py   # Consolidação mensal de entradas, saídas e saldo acumulado
@@ -145,17 +154,6 @@ paulo-investimentos-pessoais/
 │   │   ├── deduplication.py    # Gerador de hash SHA-256 e detector inteligente de duplicidades
 │   │   ├── ingestion_parser.py # Parsers de extratos OFX, CSV e OCR multimodal
 │   │   └── pluggy_service.py   # Conector com Open Finance (Pluggy API)
-│   ├── tabs/                   # Telas / Abas modulares do painel
-│   │   ├── visao_geral.py      # Visão geral patrimonial, orçamentos e fluxo
-│   │   ├── mural_financeiro.py # Mural mensal da casa (entradas, saídas, categoria e saldo linha a linha)
-│   │   ├── cartao_credito.py   # Controle de parcelas, projeção de faturas e alívio orçamentário
-│   │   ├── desempenho.py       # Desempenho histórico e benchmarks
-│   │   ├── extratos.py         # Extratos analíticos com filtros
-│   │   ├── fundamentalista.py  # Análise de ações, FIIs e demonstrativos
-│   │   ├── consultoria_ia.py   # Consultoria e recomendações via IA
-│   │   ├── importar_gastos.py  # Ingestão de extratos/comprovantes e conciliação
-│   │   ├── editor_planilhas.py # Editor interativo de dados
-│   │   └── configuracoes.py    # Credenciais, status de APIs e diagnósticos
 │   ├── utils/                  # Utilitários compartilhados
 │   │   ├── formatting.py       # Formatação monetária PT-BR, porcentagens e normalizações
 │   │   ├── logger.py           # Logger rotativo centralizado com filtro de redação de segredos
@@ -166,7 +164,10 @@ paulo-investimentos-pessoais/
 │   ├── check-docs-i18n.sh      # Validador automático de paridade bilíngue (EN + PT-BR)
 │   ├── corrigir_planilha.py    # Sanitização e correção em lote de registros
 │   ├── diagnostico.py          # Validação de integridade do ambiente e banco
+│   ├── download_libs.py        # Download de bibliotecas frontend e fontes 100% offline em web/vendor/
 │   └── remover_linha_eztc.py   # Remoção cirúrgica de lançamento distorcido na planilha
+│
+├── web/                        # Frontend SPA/PWA Offline (VanillaJS + Zero CDN em web/vendor/)
 │
 ├── tests/                      # Suíte de testes automatizados
 │   ├── conftest.py             # Fixtures e mocks compartilhados do Pytest

@@ -21,9 +21,18 @@ from .analytics import (
     get_usd_brl_rate,
     get_historical_cdi,
     get_historical_ipca,
+    get_bcb_status,
     clear_bcb_cache,
     normalize_ticker,
     is_valid_yfinance_ticker,
+)
+from .cache import (
+    ttl_cache,
+    resource_cache,
+    clear_data_caches,
+    clear_resource_caches,
+    clear_all_caches,
+    get_cache_stats,
 )
 
 from .ai_allocator import generate_allocation_tips
@@ -75,6 +84,14 @@ __all__ = [
     "get_usd_brl_rate",
     "get_historical_cdi",
     "get_historical_ipca",
+    "get_bcb_status",
+    "clear_bcb_cache",
+    "ttl_cache",
+    "resource_cache",
+    "clear_data_caches",
+    "clear_resource_caches",
+    "clear_all_caches",
+    "get_cache_stats",
     "normalize_ticker",
     "is_valid_yfinance_ticker",
     "generate_allocation_tips",

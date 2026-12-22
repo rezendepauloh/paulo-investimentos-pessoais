@@ -6,8 +6,8 @@ import gspread
 from gspread.utils import rowcol_to_a1
 from google.oauth2.service_account import Credentials
 from dotenv import load_dotenv
-import streamlit as st
 from src.database import db_manager
+from src.services.cache import resource_cache, ttl_cache
 from src.utils.logger import get_logger
 
 logger = get_logger("services", "data_loader")
@@ -139,7 +139,7 @@ def insert_into_native_table(spreadsheet, worksheet_name: str, rows_data: list) 
 
 
 # Carrega variáveis de ambiente (override=True garante atualização dinâmica)
-load_dotenv(override=True)
+load_dotenv(override=False)
 
 # Escopos do Google API
 SCOPES = [
@@ -239,7 +239,7 @@ def clean_percent_or_float(val):
     except ValueError:
         return 0.0
 
-@st.cache_resource
+@resource_cache()
 def get_gspread_client():
     """
     Inicializa e faz cache do cliente gspread usando a conta de serviço especificada.
@@ -336,7 +336,7 @@ def get_all_budget_spreadsheets() -> dict[str, str]:
 
 import time
 
-@st.cache_data(ttl=600, show_spinner=False)  # Cache de 10 minutos para não estourar cota do Sheets
+@ttl_cache(ttl=600)  # Cache de 10 minutos para não estourar cota do Sheets
 def load_sheet_data(spreadsheet_id, sheet_name, max_retries=3):
     """
     Carrega os dados de uma aba específica de uma planilha como um DataFrame do Pandas.
@@ -501,16 +501,17 @@ def append_transactions_to_sheets(df_transacoes: pd.DataFrame) -> dict:
     ['Nome', 'Valor', 'Categoria', 'Recebido em', 'Dias até']
     """
     if df_transacoes.empty:
-        return {"despesas": 0, "receitas": 0}
+        return {"despesas": 0, "receitas": 0, "errors": []}
+
+    inserted_counts = {"despesas": 0, "receitas": 0, "errors": []}
 
     client = None
     try:
         client = get_gspread_client()
     except Exception as e:
         logger.error(f"Erro de autenticação com Google Sheets: {e}")
-        st.error(f"⚠️ Erro ao conectar ao Google Sheets: {e}")
+        inserted_counts["errors"].append(f"Erro ao conectar ao Google Sheets: {e}")
 
-    inserted_counts = {"despesas": 0, "receitas": 0}
     df_despesas_local = []
     df_receitas_local = []
 
@@ -664,7 +665,7 @@ def append_transactions_to_sheets(df_transacoes: pd.DataFrame) -> dict:
                         logger.info(f"{n_desp} despesas gravadas com sucesso na Tabela de {ano}.")
                     except Exception as e:
                         logger.error(f"Erro ao gravar Despesas: {e}")
-                        st.error(f"Erro ao gravar Despesas na planilha do ano {ano}: {e}")
+                        inserted_counts["errors"].append(f"Erro ao gravar Despesas na planilha do ano {ano}: {e}")
 
                 if receitas_ano_sheet:
                     try:
@@ -673,7 +674,7 @@ def append_transactions_to_sheets(df_transacoes: pd.DataFrame) -> dict:
                         logger.info(f"{n_rec} receitas gravadas com sucesso na Tabela de {ano}.")
                     except Exception as e:
                         logger.error(f"Erro ao gravar Receitas: {e}")
-                        st.error(f"Erro ao gravar Receitas na planilha do ano {ano}: {e}")
+                        inserted_counts["errors"].append(f"Erro ao gravar Receitas na planilha do ano {ano}: {e}")
             else:
                 inserted_counts["despesas"] += len(despesas_ano_sheet)
                 inserted_counts["receitas"] += len(receitas_ano_sheet)
@@ -906,7 +907,7 @@ def get_budget_data(use_mock=False, _is_retry=False):
     caindo de volta para o Google Sheets se o SQLite estiver vazio.
     Unifica todos os proventos na aba 'Receitas' e deriva df_dividendos dinamicamente.
     """
-    load_dotenv(override=True)
+    load_dotenv(override=False)
     if use_mock:
         df_r, df_d, df_div, _ = get_mock_data()
         return df_r, df_d, df_div
@@ -981,7 +982,7 @@ def get_orders_data(use_mock=False, _is_retry=False):
     Carrega dados de ordens de investimento. Prioriza o banco SQLite local, 
     caindo de volta para o Google Sheets se estiver vazio.
     """
-    load_dotenv(override=True)
+    load_dotenv(override=False)
     if use_mock:
         _, _, _, df_o = get_mock_data()
         return df_o

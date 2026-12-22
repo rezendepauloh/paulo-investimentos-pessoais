@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="description" content="Painel analítico de gestão patrimonial, carteira de investimentos e controle orçamentário 100% offline-ready." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>Paulo - Finanças &amp; Investimentos</title>
+  <!-- 100% Self-Hosted / Zero CDN -->
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="/vendor/tabulator/tabulator_midnight.min.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <!-- Barreira Fail-Closed / Tela de Login -->
+  <section id="auth-gate" class="auth-gate hidden" aria-label="Autenticação">
+    <div class="auth-card">
+      <div class="auth-logo" aria-hidden="true">💸</div>
+      <h1>Acesso Restrito</h1>
+      <p class="auth-subtitle">Paulo — Finanças &amp; Investimentos (Modo Fail-Closed)</p>
+      <div id="auth-config-alert" class="alert alert-danger hidden" role="alert"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-password">Senha de acesso</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Digite sua senha de acesso"
+            required
+          />
+        </div>
+        <p id="login-error" class="error-text hidden" role="alert"></p>
+        <button id="login-submit" type="submit" class="btn btn-primary full-width">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Shell Principal SPA / PWA -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="sidebar-toggle"
+          type="button"
+          class="icon-btn"
+          aria-label="Alternar barra lateral"
+          aria-controls="sidebar"
+          aria-expanded="true"
+          title="Alternar barra lateral"
+        >☰</button>
+        <div class="dashboard-header-left">
+          <div class="title-row">
+            <h1 id="page-title" class="dashboard-title">⚙️ Configurações do Sistema &amp; Conexões</h1>
+            <span id="app-version" class="version-badge">v...</span>
+            <span id="data-mode-badge" class="mode-badge hidden">MODO DEMO</span>
+          </div>
+          <p id="page-subtitle" class="dashboard-subtitle">
+            Gerenciamento de credenciais, fontes de dados, sincronizações de planilhas e diagnósticos da aplicação.
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="net-status" class="status-pill online" title="Status de conectividade">● Online</span>
+
+        <!-- Botão Menu Popover estilo Drawer suspenso (idêntico ao layout clássico) -->
+        <div class="menu-dropdown-wrap">
+          <button
+            id="menu-dropdown-btn"
+            type="button"
+            class="btn menu-trigger"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="menu-dropdown-panel"
+          >
+            ☰ Menu <span aria-hidden="true">▾</span>
+          </button>
+          <div id="menu-dropdown-panel" class="menu-popover hidden" role="menu" aria-labelledby="menu-dropdown-btn">
+            <div class="menu-popover-title">📌 Sistemas / Páginas</div>
+            <button type="button" class="menu-item nav-tab" data-tab="visao_geral" role="menuitem">📊 Visão Geral e Orçamento</button>
+            <button type="button" class="menu-item nav-tab" data-tab="mural_financeiro" role="menuitem">🏠 Mural Financeiro da Casa</button>
+            <button type="button" class="menu-item nav-tab" data-tab="desempenho" role="menuitem">📈 Desempenho e Benchmarks</button>
+            <button type="button" class="menu-item nav-tab" data-tab="extratos" role="menuitem">📑 Extratos e Lançamentos</button>
+            <button type="button" class="menu-item nav-tab" data-tab="cartao_credito" role="menuitem">💳 Cartão &amp; Parcelas</button>
+            <button type="button" class="menu-item nav-tab" data-tab="fundamentalista" role="menuitem">🔍 Análise Fundamentalista</button>
+            <button type="button" class="menu-item nav-tab" data-tab="consultoria_ia" role="menuitem">🤖 Consultoria de Alocação com IA</button>
+            <button type="button" class="menu-item nav-tab" data-tab="importar_gastos" role="menuitem">📥 Importação de Dados para GSheets</button>
+            <button type="button" class="menu-item nav-tab" data-tab="editor_planilhas" role="menuitem">📝 Editor de Planilhas</button>
+            <button type="button" class="menu-item nav-tab" data-tab="configuracoes" role="menuitem">⚙️ Configurações do Sistema</button>
+          </div>
+        </div>
+
+        <button id="logout-btn" type="button" class="btn btn-ghost hidden" title="Encerrar sessão e limpar cache local">
+          🔒 Sair
+        </button>
+      </div>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar" aria-label="Filtros e controles contextuais">
+        <div id="sidebar-content" class="sidebar-content">
+          <p class="muted">Carregando controles contextuais...</p>
+        </div>
+      </aside>
+
+      <main id="main-content-wrap" class="main-content" tabindex="-1">
+        <!-- Aviso Offline com timestamp do último snapshot -->
+        <div id="offline-banner" class="alert alert-warning hidden" role="status">
+          📡 <strong>Modo Offline:</strong> você está sem conexão. Exibindo dados em cache local quando disponíveis.
+        </div>
+
+        <!-- Accordion SSE de Tarefas em Segundo Plano (substitui @st.fragment) -->
+        <details id="async-tasks-banner" class="async-banner hidden">
+          <summary id="async-tasks-summary" class="async-banner-summary">
+            ⏳ Processamento em segundo plano ativo...
+          </summary>
+          <div id="async-tasks-body" class="async-banner-body"></div>
+        </details>
+
+        <!-- Conteúdo dinâmico da aba ativa -->
+        <div id="view-root" class="view-root">
+          <div class="card">
+            <h2>Inicializando...</h2>
+            <p class="muted">Conectando à API FastAPI...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal reutilizável nativo (<dialog>) para Dossiê Anual e confirmações -->
+  <dialog id="app-dialog" class="app-dialog">
+    <div class="dialog-header">
+      <h2 id="app-dialog-title">Detalhes</h2>
+      <button id="app-dialog-close" type="button" class="icon-btn" aria-label="Fechar janela">✕</button>
+    </div>
+    <div id="app-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Bibliotecas 100% Offline (vendored via scripts/download_libs.py) -->
+  <script defer src="/vendor/dompurify/purify.min.js"></script>
+  <script defer src="/vendor/marked/marked.min.js"></script>
+  <script defer src="/vendor/plotly/plotly.min.js"></script>
+  <script defer src="/vendor/plotly/plotly-locale-pt-br.js"></script>
+  <script defer src="/vendor/tabulator/tabulator.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

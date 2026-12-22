@@ -37,4 +37,4 @@ flowchart TD
 
 Para evitar lançamentos repetidos quando o usuário importa extratos com datas sobrepostas:
 - O módulo `src/services/deduplication.py` calcula uma assinatura hash baseada em `(data, valor_normalizado, descricao_sanitizada, conta_origem)`.
-- O editor interativo (`st.data_editor`) destaca visualmente transações já existentes no banco SQLite/Google Sheets, permitindo ao usuário desmarcar ou confirmar a inclusão.
+- O editor interativo **Tabulator** destaca visualmente transações já existentes no banco SQLite/Google Sheets, permitindo ao usuário desmarcar ou confirmar a inclusão.

@@ -1,18 +1,34 @@
 import datetime
 import os
 import json
+import threading
 import requests
 import pandas as pd
 import numpy as np
 import yfinance as yf
-import streamlit as st
 from src.database import db_manager
+from src.services.cache import ttl_cache
 from src.utils.logger import get_logger
 
 logger = get_logger("services", "analytics")
 
+# Estado thread-safe da saúde das consultas macroeconômicas do Banco Central (SGS/BCB)
+_BCB_STATUS_LOCK = threading.RLock()
+_BCB_STATUS = {"cdi": "OK", "ipca": "OK"}
 
-@st.cache_data(ttl=86400, show_spinner=False)
+
+def _set_bcb_status(series_key: str, status: str) -> None:
+    with _BCB_STATUS_LOCK:
+        _BCB_STATUS[series_key] = status
+
+
+def get_bcb_status() -> dict[str, str]:
+    """Retorna o status atual das consultas às séries do SGS/BCB (CDI e IPCA)."""
+    with _BCB_STATUS_LOCK:
+        return dict(_BCB_STATUS)
+
+
+@ttl_cache(ttl=86400)
 def get_historical_cdi(start_date: datetime.date, end_date: datetime.date):
     """
     Busca a taxa CDI diária (Série 12 do SGS/BCB) no intervalo de datas,
@@ -51,17 +67,11 @@ def get_historical_cdi(start_date: datetime.date, end_date: datetime.date):
                 except Exception as save_err:
                     logger.debug(f"Não foi possível salvar cache local de CDI no SQLite: {save_err}")
                 
-                try:
-                    st.session_state["bcb_cdi_status"] = "OK"
-                except Exception:
-                    pass
+                _set_bcb_status("cdi", "OK")
                 return df["fator_acumulado"]
     except Exception as e:
         logger.warning(f"Não foi possível obter os dados do CDI da API do Banco Central: {e}")
-        try:
-            st.session_state["bcb_cdi_status"] = f"TIMEOUT: {e}"
-        except Exception:
-            pass
+        _set_bcb_status("cdi", f"TIMEOUT: {e}")
 
     # Fallback 1: Tenta recuperar o histórico oficial previamente salvo no SQLite
     try:
@@ -86,7 +96,7 @@ def get_historical_cdi(start_date: datetime.date, end_date: datetime.date):
     fator = (1.0 + daily_rate) ** np.arange(1, len(dates) + 1)
     return pd.Series(fator, index=dates)
 
-@st.cache_data(ttl=86400, show_spinner=False)
+@ttl_cache(ttl=86400)
 def get_historical_ipca(start_date: datetime.date, end_date: datetime.date):
     """
     Busca o IPCA mensal (Série 433 do SGS/BCB) no intervalo de datas,
@@ -123,17 +133,11 @@ def get_historical_ipca(start_date: datetime.date, end_date: datetime.date):
                 except Exception as save_err:
                     logger.debug(f"Não foi possível salvar cache local de IPCA no SQLite: {save_err}")
                 
-                try:
-                    st.session_state["bcb_ipca_status"] = "OK"
-                except Exception:
-                    pass
+                _set_bcb_status("ipca", "OK")
                 return df["fator_acumulado"]
     except Exception as e:
         logger.warning(f"Não foi possível obter os dados do IPCA da API do Banco Central: {e}")
-        try:
-            st.session_state["bcb_ipca_status"] = f"TIMEOUT: {e}"
-        except Exception:
-            pass
+        _set_bcb_status("ipca", f"TIMEOUT: {e}")
 
     # Fallback 1: Tenta recuperar do SQLite local
     try:
@@ -170,12 +174,9 @@ def clear_bcb_cache():
     from src.services.async_tasks import clear_task_state
     clear_task_state("calculo_performance")
 
-    if "bcb_cdi_status" in st.session_state:
-        del st.session_state["bcb_cdi_status"]
-    if "bcb_ipca_status" in st.session_state:
-        del st.session_state["bcb_ipca_status"]
-    if "df_perf" in st.session_state:
-        del st.session_state["df_perf"]
+    with _BCB_STATUS_LOCK:
+        _BCB_STATUS["cdi"] = "OK"
+        _BCB_STATUS["ipca"] = "OK"
 
     logger.info("Cache de CDI, IPCA e Performance limpos para re-tentativa.")
 
@@ -229,7 +230,7 @@ def normalize_ticker(ticker: str):
         
     return t
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@ttl_cache(ttl=3600)
 def get_current_prices(tickers, ticker_types=None):
     """
     Obtém a cotação atual (tempo real) para uma lista de tickers usando yfinance.
@@ -272,7 +273,7 @@ def get_current_prices(tickers, ticker_types=None):
         
     return prices
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@ttl_cache(ttl=3600)
 def get_usd_brl_rate():
     """
     Obtém a taxa de câmbio atual de USD para BRL usando yfinance.
@@ -298,7 +299,7 @@ def get_usd_brl_rate():
         logger.warning(f"Não foi possível obter a taxa de câmbio USD/BRL: {e}")
     return 5.0  # Fallback razoável
 
-@st.cache_data(ttl=600, show_spinner=False)
+@ttl_cache(ttl=600)
 def calculate_portfolio_holdings(df_orders):
     """
     Calcula a carteira atualizada de investimentos com base no histórico de ordens.
@@ -443,7 +444,7 @@ def calculate_portfolio_holdings(df_orders):
     
     return df_holdings
 
-@st.cache_data(ttl=600, show_spinner=False)
+@ttl_cache(ttl=600)
 def get_historical_performance(df_orders):
     """
     Reconstrói a série temporal da carteira dia a dia e calcula os retornos acumulados.

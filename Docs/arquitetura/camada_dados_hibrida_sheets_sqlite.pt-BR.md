@@ -17,7 +17,7 @@ O sistema adota uma estratégia de dois níveis de persistência:
 ```mermaid
 flowchart LR
     A["Google Sheets<br/>(Fonte da Verdade)"] <-->|Delta Sync / gspread| B["SQLite Local<br/>(data/investimentos.db)"]
-    B -->|Consultas Otimizadas & Índices| C["Streamlit Dashboard & Analytics"]
+    B -->|Consultas Otimizadas & Índices| C["FastAPI + VanillaJS PWA & Analytics"]
 ```
 
 ### Por que híbrido?
@@ -46,4 +46,4 @@ A sincronização realizada em `src/services/data_loader.py` opera de forma incr
 1. **Checagem de Metadados:** Verifica hashes e datas de modificação das abas do Google Sheets.
 2. **Carga em Lote (Batch Fetch):** Lê os dados necessários reduzindo o consumo de chamadas da API (`gspread`).
 3. **Upsert no SQLite:** Atualiza registros alterados e insere novos lançamentos mantendo integridade referencial.
-4. **Append Seguro:** Ao conciliar novos gastos na interface do Streamlit, os registros são gravados atomicamente no SQLite e adicionados na respectiva aba do Google Sheets.
+4. **Append Seguro:** Ao conciliar novos gastos na interface FastAPI + VanillaJS PWA, os registros são gravados atomicamente no SQLite e adicionados na respectiva aba do Google Sheets.

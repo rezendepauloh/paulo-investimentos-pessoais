@@ -71,9 +71,14 @@ data/
 *.jpeg
 *.gif
 *.svg
+!web/icon.svg
 *.pdf
 *.csv
 *.xlsx
 *.zip
 *.tar.gz
 *.gz
+
+# Bibliotecas frontend de terceiros (baixadas offline via scripts/download_libs.py)
+web/vendor/
+

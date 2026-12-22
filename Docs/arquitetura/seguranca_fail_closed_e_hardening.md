@@ -6,7 +6,7 @@
 <!-- doc-ref: src/utils/security.py::redact_secrets -->
 <!-- doc-ref: src/utils/logger.py::SecretRedactingFilter -->
 
-> **Objective:** Document the defense layers, authentication, sanitization, and automated auditing implemented in `src/utils/security.py` and the `dashboard.py` startup gate.
+> **Objective:** Document the defense layers, authentication, sanitization, and automated auditing implemented in `src/utils/security.py` and the FastAPI middleware/auth layer (`src/api/main.py` and `src/api/auth.py`).
 
 ---
 
@@ -23,9 +23,9 @@ The application enforces a **Fail-Closed** posture by default: when `REQUIRE_AUT
 
 ---
 
-## 2. Security Gate in `dashboard.py` (`_enforce_security_gate`)
+## 2. Security Gate in FastAPI (`src/api/main.py` & `src/api/auth.py`)
 
-Before rendering any financial data, `dashboard.py` executes the validation chain:
+Before serving any financial data, FastAPI executes the validation chain:
 
 ```mermaid
 flowchart TD

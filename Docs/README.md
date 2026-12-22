@@ -3,7 +3,7 @@
 # 📚 Technical Documentation — Paulo Investimentos Pessoais
 
 > **Unified hub for engineering, architecture, operational manuals, and system guides.**  
-> Financial analytics platform and ecosystem built in **Python** with **Streamlit**, designed for wealth management, financial intelligence, portfolio tracking, and budget control.
+> Financial analytics platform and ecosystem built in **Python (FastAPI)** with **VanillaJS + 100% Offline PWA**, designed for wealth management, financial intelligence, portfolio tracking, and budget control.
 
 ---
 

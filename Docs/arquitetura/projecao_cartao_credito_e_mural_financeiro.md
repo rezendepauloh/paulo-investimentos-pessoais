@@ -13,7 +13,7 @@
 ## 1. Installment Control & Credit Card Projection
 
 - **Service:** `src/services/credit_card_projection.py`
-- **Interface:** `src/tabs/cartao_credito.py`
+- **Interface:** `src/api/routers/cartao_credito.py` & `web/js/views/cartao_credito.js`
 - **Unit Tests:** `tests/unit/test_credit_card_projection.py`
 
 ### 1.1 Installment Extraction (`extract_installment_info`)
@@ -49,7 +49,7 @@ The tab synchronizes the active view via the `subtab_cartao` query parameter:
 ## 2. Household Financial Board (Consolidated Monthly Statement)
 
 - **Service:** `src/services/monthly_ledger.py`
-- **Interface:** `src/tabs/mural_financeiro.py`
+- **Interface:** `src/api/routers/mural_financeiro.py` & `web/js/views/mural_financeiro.js`
 - **Unit Tests:** `tests/unit/test_monthly_ledger.py`
 
 ### 2.1 Line-by-Line Chronological Consolidation

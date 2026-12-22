@@ -16,7 +16,7 @@
 
 - **Purpose:** Deliver consolidated wealth visibility (Brazilian Stocks, FIIs, US Stocks/ETFs, Fixed Income), real-time tracking against market benchmarks (**CDI, IPCA, Ibovespa, S&P 500**), granular budget management, and intelligent bank reconciliation backed by generative AI.
 - **Architectural Principles:**
-  1. **Speed & Responsiveness:** Local SQLite relational cache for instant queries and fluid Streamlit/Plotly visualizations without network request overhead.
+  1. **Speed & Responsiveness:** Local SQLite relational cache for instant queries and fluid FastAPI + VanillaJS + Plotly.js Offline visualizations without network request overhead.
   2. **Decoupled Source of Truth:** Google Sheets spreadsheets maintain durable, user-editable history, integrated via incremental Delta Sync.
   3. **Ingestion Resilience:** Institution-specific dispatchers to handle sign conventions (+/-), layouts, and OFX/CSV tags.
   4. **Containerized Execution:** 100% reproducible environment via Docker Compose with zero local host dependency requirements.
@@ -36,7 +36,7 @@ flowchart TD
 
     subgraph DockerNet ["Internal Docker Network (bridge)"]
         subgraph AppContainer ["Container: paulo-investimentos-app"]
-            Streamlit["Streamlit UI (dashboard.py)"]
+            FastAPI["FastAPI + VanillaJS PWA Offline (src/api/ & web/)"]
             DataLoader["Data Loader & Delta Sync"]
             Analytics["Performance Engine (TWR)"]
             Parsers["Dedicated Institution Parsers"]
@@ -56,7 +56,7 @@ flowchart TD
         BCB["Central Bank / Benchmark APIs"]
     end
 
-    Browser -->|HTTP :8502| Streamlit
+    Browser -->|HTTP :8502| FastAPI
     Script -->|docker compose up| AppContainer
     AppContainer --> SQLiteDB
     AppContainer --> Creds
@@ -70,8 +70,8 @@ flowchart TD
 
 ## 3. System Modules & Components
 
-1. **Dashboard & UI (`dashboard.py`, `src/components/`, `src/tabs/`):**
-   - Reactive Streamlit UI with floating popover drawer navigation and URL query parameters (`?tab=...&subtab=...`).
+1. **API & Offline PWA UI (`src/api/`, `web/`):**
+   - FastAPI REST/SSE backend + VanillaJS SPA/PWA (100% offline with Service Worker + IndexedDB + zero CDNs in `web/vendor/`), floating popover drawer navigation and URL query parameters (`?tab=...&subtab=...`).
    - Modules for Overview, Performance, Statements, Fundamental Analysis, AI Advisory, Expense Import, Spreadsheet Editor, and Settings.
 2. **Business Services (`src/services/`):**
    - `analytics.py`: Time-Weighted Rate of Return (**TWR**), quote normalization, splits, and holdings calculation.

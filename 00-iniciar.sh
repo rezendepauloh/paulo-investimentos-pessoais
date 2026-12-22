@@ -245,6 +245,12 @@ start_system() {
         echo -e "${C_GREEN}[OK] Imagem construída com sucesso!${C_RESET}"
     fi
 
+    # Garante bibliotecas offline em web/vendor/ antes de subir o container
+    if [ ! -f "web/vendor/plotly/plotly.min.js" ] || [ ! -f "web/vendor/fonts/fonts.css" ]; then
+        echo -e "${C_YELLOW}📦 Bibliotecas offline não encontradas em web/vendor/. Baixando agora...${C_RESET}"
+        download_libs --no-pause || exit 1
+    fi
+
     if ! docker compose up -d app; then
         echo -e "${C_RED}[ERRO] Falha ao subir os containers do Paulo Investimentos.${C_RESET}"
         exit 1
@@ -281,11 +287,14 @@ rodar_testes() {
     load_env_file
     clear
     echo -e "${C_CYAN}Executando Suíte de Testes Automatizados no container...${C_RESET}"
-    local -a TEST_VOLUMES=(-v "$(pwd)/tests:/app/tests:ro" -v "$(pwd)/scripts:/app/scripts:ro")
+    local -a TEST_VOLUMES=(-v "$(pwd)/tests:/app/tests:ro" -v "$(pwd)/scripts:/app/scripts:ro" -v "$(pwd)/Docs:/app/Docs:ro")
     if [ -d "$(pwd)/temp" ]; then
         TEST_VOLUMES+=(-v "$(pwd)/temp:/app/temp:ro")
     fi
-    for host_cfg in Dockerfile docker-compose.yml docker-compose.server.yml .gitignore .dockerignore .env.example 00-iniciar.sh 00-iniciar.cmd; do
+    if [ -d "$(pwd)/web" ]; then
+        TEST_VOLUMES+=(-v "$(pwd)/web:/app/web:ro")
+    fi
+    for host_cfg in Dockerfile docker-compose.yml docker-compose.server.yml .gitignore .dockerignore .env.example 00-iniciar.sh 00-iniciar.cmd README.md README.pt-BR.md AGENTS.md VERSION pyproject.toml; do
         if [ -f "$(pwd)/${host_cfg}" ]; then
             TEST_VOLUMES+=(-v "$(pwd)/${host_cfg}:/app/${host_cfg}:ro")
         fi
@@ -302,6 +311,41 @@ rodar_testes() {
         read -p "Pressione ENTER para voltar ao menu..." dummy
     fi
     return "$status"
+}
+
+download_libs() {
+    clear
+    echo -e "${C_CYAN}Baixando bibliotecas frontend e fontes 100% offline em web/vendor/ (download_libs.py)...${C_RESET}"
+    local status=0
+    if command -v uv >/dev/null 2>&1; then
+        uv run python scripts/download_libs.py "$@"
+        status=$?
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 scripts/download_libs.py "$@"
+        status=$?
+    elif command -v python >/dev/null 2>&1; then
+        python scripts/download_libs.py "$@"
+        status=$?
+    else
+        check_docker
+        echo -e "${C_YELLOW}Python não encontrado no host. Executando via container Docker...${C_RESET}"
+        docker compose run --rm -v "$(pwd)/web:/app/web" -v "$(pwd)/scripts:/app/scripts:ro" app python scripts/download_libs.py "$@"
+        status=$?
+    fi
+    echo ""
+    if [ $status -eq 0 ]; then
+        echo -e "${C_GREEN}Bibliotecas offline em web/vendor/ prontas!${C_RESET}"
+    else
+        echo -e "${C_RED}Falha ao baixar bibliotecas offline.${C_RESET}"
+    fi
+    if [ -t 0 ] && [ "${1:-}" != "--no-pause" ]; then
+        read -p "Pressione ENTER para voltar ao menu..." dummy
+    fi
+    return "$status"
+}
+
+start_api() {
+    start_system "${1:-false}"
 }
 
 rebuild_docker() {
@@ -429,6 +473,7 @@ deploy_homelab() {
         --exclude 'logs' \
         --exclude 'scratch' \
         --exclude 'temp' \
+        --exclude 'web/vendor' \
         --exclude '.env' \
         --exclude 'data' \
         --exclude 'docker-compose.yml' \
@@ -505,16 +550,17 @@ show_menu() {
     echo -e "${C_CYAN}${C_BOLD}║         PAULO INVESTIMENTOS — DASHBOARD FINANCEIRO           ║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║                                                              ║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_BOLD}Escolha uma opção:${C_RESET}                                          ${C_CYAN}${C_BOLD}║${C_RESET}"
-    echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_GREEN}1${C_RESET} - Iniciar Painel de Investimentos (Streamlit)             ${C_CYAN}${C_BOLD}║${C_RESET}"
+    echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_GREEN}1${C_RESET} - Iniciar Painel FastAPI + PWA Offline                    ${C_CYAN}${C_BOLD}║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_GREEN}2${C_RESET} - Reconstruir Imagem Docker (--no-cache)                  ${C_CYAN}${C_BOLD}║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_GREEN}3${C_RESET} - Executar Diagnóstico da Carteira Histórica              ${C_CYAN}${C_BOLD}║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_GREEN}4${C_RESET} - 🧪 Executar Suíte de Testes Automatizados               ${C_CYAN}${C_BOLD}║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_GREEN}5${C_RESET} - Parar containers (docker compose down)                  ${C_CYAN}${C_BOLD}║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_MAGENTA}6${C_RESET} - 🚀 Deploy no Mini PC (Dockge / Homelab)                 ${C_CYAN}${C_BOLD}║${C_RESET}"
+    echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_YELLOW}7${C_RESET} - 📦 Baixar Bibliotecas Offline PWA (web/vendor/)         ${C_CYAN}${C_BOLD}║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}║${C_RESET}  ${C_RED}0${C_RESET} - Sair                                                    ${C_CYAN}${C_BOLD}║${C_RESET}"
     echo -e "${C_CYAN}${C_BOLD}╚══════════════════════════════════════════════════════════════╝${C_RESET}"
     echo ""
-    read -p "Opção [0-6]: " opcao
+    read -p "Opção [0-7]: " opcao
     case "$opcao" in
         1) start_system false ;;
         2) rebuild_docker; show_menu ;;
@@ -522,6 +568,7 @@ show_menu() {
         4) rodar_testes; show_menu ;;
         5) stop_system ;;
         6) deploy_homelab; show_menu ;;
+        7) download_libs; show_menu ;;
         0) exit 0 ;;
         *) echo -e "${C_RED}Opção inválida.${C_RESET}"; sleep 1; show_menu ;;
     esac
@@ -533,6 +580,13 @@ case "$1" in
         ;;
     --build|-b)
         start_system true
+        ;;
+    --api)
+        start_api false
+        ;;
+    --download-libs|-dl)
+        shift
+        download_libs "$@"
         ;;
     --diagnostico|--diag)
         diagnostico_carteira
@@ -553,8 +607,10 @@ case "$1" in
         echo "Uso: ./00-iniciar.sh [OPÇÃO]"
         echo ""
         echo "Opções:"
-        echo "  --start, -s              Inicia o Painel de Investimentos"
+        echo "  --start, -s              Inicia o Painel de Investimentos (Streamlit)"
         echo "  --build, -b              Reconstrói a imagem e inicia"
+        echo "  --api                    Inicia o novo painel FastAPI + PWA Offline (preview Docker)"
+        echo "  --download-libs, -dl     Baixa bibliotecas frontend e fontes 100% offline em web/vendor/"
         echo "  --diagnostico, --diag    Executa o script de diagnóstico da carteira"
         echo "  --test, --tests, -t      Executa a suíte de testes automatizados"
         echo "  --rebuild, -r            Reconstrói a imagem Docker (--no-cache)"
