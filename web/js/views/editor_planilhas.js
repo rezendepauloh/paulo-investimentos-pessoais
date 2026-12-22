@@ -5,7 +5,7 @@
 
 import { apiFetch } from "../api.js";
 import { escapeHtml, formatBRL, renderMetricCard } from "../format.js";
-import { renderDataGrid } from "../grid.js";
+import { dateInputEditor, formatDateBR, renderDataGrid } from "../grid.js";
 
 const editorState = {
   spreadsheets: [],
@@ -34,7 +34,20 @@ function buildEditorColumns(worksheetName, columns, options) {
     const low = colName.toLowerCase();
     const def = { title: colName, field: colName, editor: "input", minWidth: 110 };
 
-    if (colName === "Categoria") {
+    if (
+      low === "data" ||
+      low.startsWith("data ") ||
+      low.includes("data de ") ||
+      low.includes("vencimento") ||
+      low === "recebido em" ||
+      low === "gasto em" ||
+      low.endsWith(" em")
+    ) {
+      def.editor = dateInputEditor;
+      def.formatter = (cell) => formatDateBR(cell.getValue());
+      def.hozAlign = "center";
+      def.width = 125;
+    } else if (colName === "Categoria") {
       def.editor = "list";
       def.editorParams = {
         values: worksheetName === "Receitas" ? options.categorias_receitas || [] : options.categorias_despesas || [],

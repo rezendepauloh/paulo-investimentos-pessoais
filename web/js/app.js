@@ -242,7 +242,7 @@ function setupSidebar() {
   els.sidebarBackdrop.addEventListener("click", () => toggle(true));
 }
 
-function renderTasksBanner(snapshot) {
+function renderTasksBanner(snapshot, forceOpen = false) {
   const tasks = snapshot?.tasks || [];
   const activeOrRecent = tasks.filter((t) => t.running || t.status === "error");
 
@@ -252,6 +252,9 @@ function renderTasksBanner(snapshot) {
   }
 
   els.tasksBanner.classList.remove("hidden");
+  if (forceOpen) {
+    els.tasksBanner.open = true;
+  }
   const runningCount = tasks.filter((t) => t.running).length;
   els.tasksSummary.textContent =
     runningCount > 0
@@ -273,6 +276,7 @@ function renderTasksBanner(snapshot) {
 }
 
 function startTasksStream() {
+  window.__updateTasksBanner = (snapshot) => renderTasksBanner(snapshot, true);
   if (state.sse) {
     state.sse.close();
     state.sse = null;

@@ -38,6 +38,7 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_NO_CACHE=1 \
+    UV_NATIVE_TLS=true \
     PATH="/app/.venv/bin:$PATH"
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
@@ -65,7 +66,7 @@ EXPOSE ${PORT}
 HEALTHCHECK --interval=10s --timeout=5s --start-period=15s --retries=3 \
     CMD curl --fail http://127.0.0.1:${PORT}/api/health || exit 1
 
-ARG APP_VERSION=2.0.0
+ARG APP_VERSION=2.1.0
 LABEL org.opencontainers.image.version="${APP_VERSION}"
 
 CMD ["sh", "-c", "exec uvicorn src.api.main:app --host 0.0.0.0 --port ${PORT:-8502}"]

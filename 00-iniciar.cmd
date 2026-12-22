@@ -77,9 +77,6 @@ if exist ".env" (
             if "!KEY!"=="PORT" (
                 for /f "tokens=* delims= " %%v in ("!VAL!") do set "PORT=%%v"
             )
-            if "!KEY!"=="STREAMLIT_PORT" if "!PORT!"=="8502" (
-                for /f "tokens=* delims= " %%v in ("!VAL!") do set "PORT=%%v"
-            )
         )
     )
 )
@@ -192,7 +189,7 @@ exit /b 0
 echo Uso: 00-iniciar.cmd [OPCAO]
 echo.
 echo Opcoes:
-echo   --start, -s              Inicia o Painel de Investimentos (Streamlit)
+echo   --start, -s              Inicia o Painel de Investimentos (FastAPI + PWA Offline)
 echo   --build, -b              Reconstroi a imagem Docker e inicia
 echo   --diagnostico, --diag    Executa o script de diagnostico da carteira
 echo   --rebuild, -r            Reconstroi a imagem Docker (--no-cache)

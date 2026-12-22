@@ -87,9 +87,6 @@ load_env_file() {
         chmod 600 .env 2>/dev/null || true
         local env_port
         env_port=$(read_env_var "PORT")
-        if [ -z "$env_port" ]; then
-            env_port=$(read_env_var "STREAMLIT_PORT")
-        fi
         if [ -n "$env_port" ]; then
             if ! validate_port "$env_port"; then
                 echo -e "${C_RED}❌ PORT inválida detectada no .env: '$env_port'. Abortando (Fail-Closed).${C_RESET}"
@@ -104,7 +101,6 @@ load_env_file() {
         exit 1
     fi
     export PORT="$PORT"
-    export STREAMLIT_PORT="$PORT"
 }
 
 open_browser() {
@@ -352,10 +348,16 @@ rebuild_docker() {
     check_docker
     clear
     echo -e "${C_MAGENTA}Reconstruindo imagem Docker Compose (--no-cache)...${C_RESET}"
-    docker compose build --no-cache app
-    echo ""
-    echo -e "${C_GREEN}Rebuild concluído com sucesso!${C_RESET}"
-    read -p "Pressione ENTER para voltar ao menu..." dummy
+    if docker compose build --no-cache app; then
+        echo ""
+        echo -e "${C_GREEN}Rebuild concluído com sucesso!${C_RESET}"
+    else
+        echo ""
+        echo -e "${C_RED}[ERRO] Falha ao reconstruir a imagem Docker.${C_RESET}"
+    fi
+    if [ -t 0 ]; then
+        read -p "Pressione ENTER para voltar ao menu..." dummy
+    fi
 }
 
 stop_system() {
@@ -510,10 +512,6 @@ deploy_homelab() {
         echo "PORT=${SERVER_APP_PORT}" >> "$TEMP_PROD_ENV"
     fi
 
-    if grep -q '^STREAMLIT_PORT=' "$TEMP_PROD_ENV"; then
-        sed -i "s/^STREAMLIT_PORT=.*/STREAMLIT_PORT=${SERVER_APP_PORT}/" "$TEMP_PROD_ENV"
-    fi
-
     scp "${SCP_OPTS[@]}" "$TEMP_PROD_ENV" "${USER}@${HOST}:${DEST_DIR}/.env"
     ssh "${SSH_OPTS[@]}" "${USER}@${HOST}" "chmod 600 ${SAFE_DEST_DIR}/.env"
     rm -f "$TEMP_PROD_ENV"
@@ -607,7 +605,7 @@ case "$1" in
         echo "Uso: ./00-iniciar.sh [OPÇÃO]"
         echo ""
         echo "Opções:"
-        echo "  --start, -s              Inicia o Painel de Investimentos (Streamlit)"
+        echo "  --start, -s              Inicia o Painel de Investimentos (FastAPI + PWA Offline)"
         echo "  --build, -b              Reconstrói a imagem e inicia"
         echo "  --api                    Inicia o novo painel FastAPI + PWA Offline (preview Docker)"
         echo "  --download-libs, -dl     Baixa bibliotecas frontend e fontes 100% offline em web/vendor/"

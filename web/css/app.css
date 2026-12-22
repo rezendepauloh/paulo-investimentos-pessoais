@@ -547,6 +547,213 @@ textarea:focus {
 }
 
 /* ==========================================================================
+   LOG VIEWER (Colorido por Nível)
+   ========================================================================== */
+
+.log-viewer {
+  background: #0b0d12;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  max-height: 520px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.log-line {
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.log-line:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.log-error,
+.log-badge-error {
+  color: #ff6b6b;
+}
+
+.log-warning,
+.log-badge-warning {
+  color: #ffd166;
+}
+
+.log-success {
+  color: #00e676;
+}
+
+.log-info,
+.log-badge-info {
+  color: #d6e4f0;
+}
+
+.log-debug,
+.log-badge-debug {
+  color: #8b949e;
+}
+
+/* ==========================================================================
+   GLOSSÁRIO & FÓRMULAS MATEMÁTICAS (Estilo LaTeX 100% Offline)
+   ========================================================================== */
+
+.glossary-item {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.glossary-item-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.glossary-item-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.glossary-item-interp {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin: 10px 0 0;
+  line-height: 1.4;
+}
+
+.math-formula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #0d1016;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  font-size: 14.5px;
+  color: #e6f4ea;
+}
+
+.math-lhs {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.math-num {
+  padding: 0 8px 3px;
+  border-bottom: 1.5px solid rgba(230, 244, 234, 0.75);
+}
+
+.math-den {
+  padding: 3px 8px 0;
+}
+
+.math-expr,
+.math-suffix {
+  font-style: normal;
+}
+
+/* ==========================================================================
+   FILE DROPZONE (Zero-Dependency, estilo Streamlit file_uploader)
+   ========================================================================== */
+
+.file-dropzone {
+  border: 2px dashed rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-md);
+  background: #12141a;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.file-dropzone:hover,
+.file-dropzone.is-dragover {
+  border-color: var(--primary-color);
+  background: rgba(0, 230, 118, 0.06);
+}
+
+.file-dropzone-prompt {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.file-dropzone-link {
+  color: var(--primary-color);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.dropzone-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  justify-content: center;
+}
+
+.dropzone-chip {
+  position: relative;
+  min-width: 140px;
+  max-width: 240px;
+  padding: 10px 26px 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  text-align: left;
+}
+
+.dropzone-chip-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropzone-chip-size {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.dropzone-chip-remove {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.dropzone-chip-remove:hover {
+  color: var(--danger-color);
+}
+
+/* ==========================================================================
    CARDS, GRIDS, METRIC CARDS & SUBTABS
    ========================================================================== */
 

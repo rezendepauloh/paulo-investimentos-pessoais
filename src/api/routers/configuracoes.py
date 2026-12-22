@@ -174,3 +174,75 @@ def api_config_clear_cache() -> Dict[str, Any]:
     clear_bcb_cache()
     logger.info("Configurações API: Todos os caches em memória foram limpos.")
     return {"ok": True, "message": "Cache em memória limpo com sucesso!"}
+
+
+@router.get("/logs")
+def api_config_logs(
+    category: str = "all",
+    level: str = "ALL",
+    search: str = "",
+    limit: int = 300,
+) -> Dict[str, Any]:
+    """Retorna logs filtrados de logs/**/*.log com redação automática de segredos."""
+    from pathlib import Path
+    import re
+    from typing import List
+
+    logs_dir = Path(__file__).resolve().parents[3] / "logs"
+    if not logs_dir.exists():
+        return {"entries": [], "categories": [], "counts": {"ERROR": 0, "WARNING": 0, "INFO": 0, "DEBUG": 0}}
+
+    safe_limit = max(10, min(int(limit or 300), 1000))
+    cat_filter = (category or "all").strip().lower()
+    lvl_filter = (level or "ALL").strip().upper()
+    search_low = (search or "").strip().lower()
+
+    categories_set = set()
+    entries: List[Dict[str, str]] = []
+    counts = {"ERROR": 0, "WARNING": 0, "INFO": 0, "DEBUG": 0}
+    lvl_re = re.compile(r"\[(ERROR|CRITICAL|WARNING|WARN|INFO|DEBUG)\]", re.IGNORECASE)
+
+    for log_file in sorted(logs_dir.rglob("*.log")):
+        try:
+            rel = log_file.resolve().relative_to(logs_dir.resolve())
+        except Exception:
+            continue
+        file_cat = rel.parts[0].lower() if len(rel.parts) > 1 else "geral"
+        categories_set.add(file_cat)
+        if cat_filter not in ("", "all") and file_cat != cat_filter:
+            continue
+        try:
+            lines = log_file.read_text(encoding="utf-8", errors="replace").splitlines()
+        except Exception:
+            continue
+        for raw_line in lines[-safe_limit:]:
+            if not raw_line.strip():
+                continue
+            safe_line = redact_secrets(raw_line)
+            m = lvl_re.search(safe_line)
+            detected = m.group(1).upper() if m else "INFO"
+            if detected == "CRITICAL":
+                detected = "ERROR"
+            elif detected == "WARN":
+                detected = "WARNING"
+            counts[detected] = counts.get(detected, 0) + 1
+            if lvl_filter not in ("", "ALL") and detected != lvl_filter:
+                continue
+            if search_low and search_low not in safe_line.lower():
+                continue
+            entries.append(
+                {
+                    "category": file_cat,
+                    "file": str(rel).replace("\\", "/"),
+                    "level": detected,
+                    "message": safe_line,
+                }
+            )
+
+    entries = entries[-safe_limit:]
+    return {
+        "entries": entries,
+        "categories": sorted(categories_set),
+        "counts": counts,
+        "total": len(entries),
+    }

@@ -206,6 +206,9 @@ export async function renderVisaoGeralView({ root, sidebar, showToast, updateMod
     btn.disabled = true;
     try {
       const res = await apiFetch("/api/tasks/sync-sheets", { method: "POST" });
+      if (res?.snapshot && typeof window.__updateTasksBanner === "function") {
+        window.__updateTasksBanner(res.snapshot);
+      }
       showToast(
         res.started ? "Sincronização do Google Sheets iniciada em segundo plano!" : "Sincronização já está em andamento.",
         "success"
@@ -352,7 +355,14 @@ export async function renderVisaoGeralView({ root, sidebar, showToast, updateMod
 
     <!-- Evolução Mensal -->
     <div class="card">
-      <h3>📊 Evolução Mensal de Receitas, Despesas e Dividendos</h3>
+      <div class="section-header-row">
+        <h3>📊 Evolução Mensal de Receitas, Despesas e Dividendos</h3>
+        <div class="form-group" style="margin: 0; min-width: 150px;">
+          <select id="vg-monthly-year" aria-label="Filtrar ano da evolução mensal">
+            <option value="all">Todos os anos</option>
+          </select>
+        </div>
+      </div>
       <div id="vg-chart-monthly" class="chart-box-tall"></div>
     </div>
   `;
@@ -459,32 +469,51 @@ export async function renderVisaoGeralView({ root, sidebar, showToast, updateMod
     renderPie(root.querySelector("#vg-chart-cv-ess"), cv.essencial_vs_nao, "Essencial vs. Não Essencial");
   }
 
-  // Evolução Mensal
+  // Evolução Mensal com filtro por Ano
   const monthly = cf.monthly_evolution || [];
   const monthlyEl = root.querySelector("#vg-chart-monthly");
-  if (monthly.length) {
+  const yearSel = root.querySelector("#vg-monthly-year");
+
+  const extractYear = (mesAno) => {
+    const s = String(mesAno || "");
+    const m = s.match(/(\d{4})/);
+    return m ? m[1] : "";
+  };
+
+  const renderMonthlyChart = (selectedYear = "all") => {
+    if (!monthlyEl) return;
+    const filtered =
+      selectedYear === "all"
+        ? monthly
+        : monthly.filter((m) => extractYear(m.mes_ano) === selectedYear);
+
+    if (!filtered.length) {
+      monthlyEl.innerHTML = `<p class="muted" style="padding:20px;">Sem histórico mensal para o ano selecionado.</p>`;
+      return;
+    }
+
     renderChart(
       monthlyEl,
       [
         {
           type: "bar",
           name: "Receitas",
-          x: monthly.map((m) => m.mes_ano),
-          y: monthly.map((m) => m.receitas),
+          x: filtered.map((m) => m.mes_ano),
+          y: filtered.map((m) => m.receitas),
           marker: { color: "#00e676" },
         },
         {
           type: "bar",
           name: "Despesas",
-          x: monthly.map((m) => m.mes_ano),
-          y: monthly.map((m) => m.despesas),
+          x: filtered.map((m) => m.mes_ano),
+          y: filtered.map((m) => m.despesas),
           marker: { color: "#ff5252" },
         },
         {
           type: "bar",
           name: "Dividendos",
-          x: monthly.map((m) => m.mes_ano),
-          y: monthly.map((m) => m.dividendos),
+          x: filtered.map((m) => m.mes_ano),
+          y: filtered.map((m) => m.dividendos),
           marker: { color: "#38bdf8" },
         },
       ],
@@ -494,7 +523,25 @@ export async function renderVisaoGeralView({ root, sidebar, showToast, updateMod
         yaxis: { title: viewState.privacy ? "" : "Valor (R$)" },
       }
     );
-  } else if (monthlyEl) {
-    monthlyEl.innerHTML = `<p class="muted" style="padding:20px;">Sem histórico mensal suficiente.</p>`;
+  };
+
+  if (yearSel && monthly.length) {
+    const years = Array.from(new Set(monthly.map((m) => extractYear(m.mes_ano)).filter(Boolean))).sort().reverse();
+    if (!viewState.monthlyYear || (viewState.monthlyYear !== "all" && !years.includes(viewState.monthlyYear))) {
+      viewState.monthlyYear = years[0] || "all";
+    }
+    yearSel.innerHTML = [
+      `<option value="all" ${viewState.monthlyYear === "all" ? "selected" : ""}>Todos os anos</option>`,
+      ...years.map(
+        (y) => `<option value="${escapeHtml(y)}" ${viewState.monthlyYear === y ? "selected" : ""}>${escapeHtml(y)}</option>`
+      ),
+    ].join("");
+    yearSel.addEventListener("change", (e) => {
+      viewState.monthlyYear = e.target.value;
+      renderMonthlyChart(viewState.monthlyYear);
+    });
+    renderMonthlyChart(viewState.monthlyYear);
+  } else {
+    renderMonthlyChart("all");
   }
 }

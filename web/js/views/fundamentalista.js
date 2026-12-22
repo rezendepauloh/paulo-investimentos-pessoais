@@ -13,7 +13,143 @@ const SUBTABS = [
   { id: "balanco", label: "Balanço Patrimonial" },
   { id: "dre", label: "DRE (Resultado)" },
   { id: "fluxo", label: "Fluxo de Caixa" },
+  { id: "glossario", label: "📘 Glossário & Fórmulas" },
 ];
+
+const GLOSSARY_GROUPS = [
+  {
+    title: "💧 Liquidez",
+    subtitle: "Mede a capacidade da empresa de pagar suas obrigações de curto prazo.",
+    items: [
+      {
+        name: "Liquidez Corrente",
+        desc: "Quantos reais (ou dólares) de ativo de curto prazo a empresa possui para cada R$ 1,00 de dívida de curto prazo.",
+        interp: "Acima de 1,0x indica folga de curto prazo; abaixo de 1,0x merece atenção.",
+        lhs: "LC",
+        num: "Ativo Circulante",
+        den: "Passivo Circulante",
+      },
+      {
+        name: "Liquidez Seca",
+        desc: "Parecida com a corrente, mas exclui os estoques (que são mais lentos para virar dinheiro).",
+        interp: "Mais conservadora. Acima de 1,0x mostra boa capacidade de pagamento sem depender de vender estoque.",
+        lhs: "LS",
+        num: "Ativo Circulante − Estoques",
+        den: "Passivo Circulante",
+      },
+      {
+        name: "Liquidez Imediata",
+        desc: "Mostra quanto da dívida de curto prazo pode ser quitado instantaneamente apenas com o caixa disponível.",
+        interp: "Valores acima de 0,2x–0,5x costumam indicar boa reserva de caixa imediata.",
+        lhs: "LI",
+        num: "Caixa e Equivalentes",
+        den: "Passivo Circulante",
+      },
+    ],
+  },
+  {
+    title: "⚖️ Estrutura & Solvência",
+    subtitle: "Avalia o nível de alavancagem e o quanto a empresa depende de capital de terceiros.",
+    items: [
+      {
+        name: "Endividamento Geral",
+        desc: "Percentual dos ativos totais da empresa que é financiado por dívidas e obrigações (passivos).",
+        interp: "Quanto menor, menor o risco financeiro. Acima de 70% exige análise cuidadosa do setor.",
+        lhs: "EG",
+        num: "Passivo Total",
+        den: "Ativo Total",
+        suffix: "× 100%",
+      },
+      {
+        name: "Composição do Endividamento",
+        desc: "Proporção das dívidas totais que vencem no curto prazo (até 12 meses).",
+        interp: "Valores altos significam maior pressão de vencimentos próximos.",
+        lhs: "CE",
+        num: "Passivo Circulante",
+        den: "Passivo Total",
+        suffix: "× 100%",
+      },
+    ],
+  },
+  {
+    title: "💰 Rentabilidade & Margens",
+    subtitle: "Mostra o quão eficiente a empresa é para transformar receita e capital em lucro.",
+    items: [
+      {
+        name: "Margem Bruta",
+        desc: "Percentual da receita que sobra após descontar apenas os custos diretos do produto ou serviço vendido.",
+        interp: "Margens altas e estáveis indicam forte poder de precificação e vantagem competitiva.",
+        lhs: "MB",
+        num: "Lucro Bruto",
+        den: "Receita Líquida",
+        suffix: "× 100%",
+      },
+      {
+        name: "Margem Líquida",
+        desc: "Quanto de cada R$ 100 vendidos vira lucro líquido final, depois de todos os custos, despesas e impostos.",
+        interp: "Mostra a eficiência global do negócio. Compare sempre com empresas do mesmo setor.",
+        lhs: "ML",
+        num: "Lucro Líquido",
+        den: "Receita Líquida",
+        suffix: "× 100%",
+      },
+      {
+        name: "ROE (Retorno sobre o Patrimônio)",
+        desc: "Retorno gerado pela empresa sobre o capital próprio investido pelos acionistas.",
+        interp: "Acima de 15% costuma ser excelente (varia por setor e juros do país).",
+        lhs: "ROE",
+        num: "Lucro Líquido",
+        den: "Patrimônio Líquido",
+        suffix: "× 100%",
+      },
+      {
+        name: "ROIC (Retorno sobre o Capital Investido)",
+        desc: "Retorno operacional obtido sobre todo o capital alocado na operação (próprio + dívida).",
+        interp: "Quando o ROIC supera o custo de capital, a empresa está criando valor real.",
+        lhs: "ROIC",
+        num: "NOPAT (EBIT × (1 − t))",
+        den: "Capital Investido",
+        suffix: "× 100%",
+      },
+    ],
+  },
+  {
+    title: "💵 Fluxo de Caixa",
+    subtitle: "Acompanha a geração real de dinheiro da operação (independente de efeitos puramente contábeis).",
+    items: [
+      {
+        name: "FCO (Fluxo de Caixa Operacional)",
+        desc: "Dinheiro efetivamente gerado pelas atividades principais da empresa no período.",
+        interp: "Idealmente positivo e crescente, acompanhando ou superando o lucro líquido.",
+        lhs: "FCO",
+        expr: "Lucro Líquido + Depreciação/Amortização ± Variação de Capital de Giro",
+      },
+      {
+        name: "FCL (Fluxo de Caixa Livre)",
+        desc: "Caixa que sobra após reinvestir na manutenção e expansão da empresa (CapEx). É o que pode virar dividendos, recompras ou abatimento de dívida.",
+        interp: "FCL positivo e recorrente é um dos sinais mais fortes de saúde financeira.",
+        lhs: "FCL",
+        expr: "FCO − CapEx (Investimentos em Ativos Fixos)",
+      },
+    ],
+  },
+];
+
+function renderFormulaHtml(item) {
+  if (item.expr) {
+    return `<div class="math-formula"><span class="math-lhs">${escapeHtml(item.lhs)}</span> = <span class="math-expr">${escapeHtml(item.expr)}</span></div>`;
+  }
+  const suffix = item.suffix ? ` <span class="math-suffix">${escapeHtml(item.suffix)}</span>` : "";
+  return `
+    <div class="math-formula">
+      <span class="math-lhs">${escapeHtml(item.lhs)}</span> =
+      <span class="math-frac">
+        <span class="math-num">${escapeHtml(item.num)}</span>
+        <span class="math-den">${escapeHtml(item.den)}</span>
+      </span>${suffix}
+    </div>
+  `;
+}
 
 const RATIO_GROUPS = [
   {
@@ -164,6 +300,9 @@ export async function renderFundamentalistaView({ root, sidebar, showToast, upda
     btn.disabled = true;
     try {
       const res = await apiFetch("/api/tasks/sync-fundamentalista", { method: "POST" });
+      if (res?.snapshot && typeof window.__updateTasksBanner === "function") {
+        window.__updateTasksBanner(res.snapshot);
+      }
       showToast(
         res.started ? "Sincronização fundamentalista iniciada em segundo plano!" : "Sincronização já está em andamento.",
         "success"
@@ -326,6 +465,29 @@ export async function renderFundamentalistaView({ root, sidebar, showToast, upda
         yaxis: { title: g.yTitle, ticksuffix: g.isPct ? "%" : "" },
       });
     });
+  } else if (fundState.subtab === "glossario") {
+    subRoot.innerHTML = GLOSSARY_GROUPS.map(
+      (g) => `
+      <div class="card">
+        <h3>${escapeHtml(g.title)}</h3>
+        <p class="status-caption" style="margin-bottom: 14px;">${escapeHtml(g.subtitle)}</p>
+        <div class="grid-2">
+          ${g.items
+            .map(
+              (item) => `
+            <div class="glossary-item">
+              <div class="glossary-item-title">${escapeHtml(item.name)}</div>
+              <p class="glossary-item-desc">${escapeHtml(item.desc)}</p>
+              ${renderFormulaHtml(item)}
+              <p class="glossary-item-interp">💡 <strong>Interpretação:</strong> ${escapeHtml(item.interp)}</p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `
+    ).join("");
   } else {
     const stmt = asset.statements?.[fundState.subtab] || { periods: [], rows: [] };
     const subTitle = SUBTABS.find((s) => s.id === fundState.subtab)?.label || fundState.subtab;

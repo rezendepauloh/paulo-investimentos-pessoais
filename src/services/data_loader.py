@@ -1320,7 +1320,11 @@ def sync_fundamental_data_from_yfinance(ticker_orig=None):
             if df_ord.empty:
                 logger.warning("Nenhuma ordem encontrada no SQLite para sincronização global.")
                 return False
-            tickers_carteira = df_ord["Papel"].dropna().unique().tolist()
+            papel_col = "Papel" if "Papel" in df_ord.columns else ("papel" if "papel" in df_ord.columns else None)
+            if not papel_col:
+                logger.error(f"Coluna 'Papel'/'papel' não encontrada na tabela ordens. Colunas: {list(df_ord.columns)}")
+                return False
+            tickers_carteira = df_ord[papel_col].dropna().unique().tolist()
             sucessos = 0
             for t in tickers_carteira:
                 if is_valid_yfinance_ticker(t):

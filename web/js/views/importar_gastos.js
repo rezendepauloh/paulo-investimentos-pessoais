@@ -5,7 +5,7 @@
 
 import { apiFetch } from "../api.js";
 import { escapeHtml, formatBRL } from "../format.js";
-import { renderDataGrid } from "../grid.js";
+import { dateInputEditor, formatDateBR, renderDataGrid } from "../grid.js";
 
 const SUBTABS = [
   { id: "comprovantes", label: "📸 1. Comprovantes e Prints (IA)" },
@@ -18,7 +18,46 @@ const impState = {
   institutionKey: "generic",
   stagingRows: [],
   options: null,
+  pendingFiles: {
+    comprovantes: [],
+    arquivos: [],
+  },
 };
+
+function formatFileSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function renderDropzoneHtml(label, accept, files) {
+  const chipsHtml = files.length
+    ? `<div class="dropzone-files">${files
+        .map(
+          (f, idx) => `
+          <div class="dropzone-chip" title="${escapeHtml(f.name)}">
+            <button type="button" class="dropzone-chip-remove" data-file-idx="${idx}" aria-label="Remover ${escapeHtml(f.name)}">×</button>
+            <div class="dropzone-chip-name">📎 ${escapeHtml(f.name)}</div>
+            <div class="dropzone-chip-size">${formatFileSize(f.size)}</div>
+          </div>`
+        )
+        .join("")}</div>`
+    : "";
+
+  return `
+    <div class="form-group" style="margin-top: 14px;">
+      <label>${label}</label>
+      <div id="imp-dropzone" class="file-dropzone" role="button" tabindex="0">
+        <input id="imp-files" type="file" accept="${accept}" multiple hidden />
+        <div class="file-dropzone-prompt">
+          <strong>Arraste e solte arquivos aqui</strong> ou <span class="file-dropzone-link">clique para selecionar</span>
+          <div class="status-caption" style="margin-top: 4px;">Você pode adicionar vários arquivos aos poucos antes de processar.</div>
+        </div>
+        ${chipsHtml}
+      </div>
+    </div>
+  `;
+}
 
 let stagingGrid = null;
 
@@ -107,10 +146,7 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
             💡 <strong>Dica:</strong> ${escapeHtml(currentInst.guideline)}
           </div>
         </div>
-        <div class="form-group" style="margin-top: 14px;">
-          <label for="imp-files">Selecione uma ou mais imagens / PDFs</label>
-          <input id="imp-files" type="file" accept="image/*,.pdf" multiple />
-        </div>
+        ${renderDropzoneHtml("Selecione uma ou mais imagens / PDFs", "image/*,.pdf", impState.pendingFiles.comprovantes)}
         <button id="imp-proc-btn" type="button" class="btn btn-primary">🔍 Processar Imagens com OCR</button>
       </div>
     `;
@@ -128,10 +164,7 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
             💡 <strong>Dica:</strong> ${escapeHtml(currentInst.guideline)}
           </div>
         </div>
-        <div class="form-group" style="margin-top: 14px;">
-          <label for="imp-files">Selecione arquivos de extrato (.ofx, .csv, .xlsx, .pdf, .zip)</label>
-          <input id="imp-files" type="file" accept=".ofx,.csv,.xlsx,.xls,.pdf,.txt,.zip" multiple />
-        </div>
+        ${renderDropzoneHtml("Selecione arquivos de extrato (.ofx, .csv, .xlsx, .pdf, .zip)", ".ofx,.csv,.xlsx,.xls,.pdf,.txt,.zip", impState.pendingFiles.arquivos)}
         <button id="imp-proc-btn" type="button" class="btn btn-primary">📥 Processar Extratos Bancários</button>
       </div>
     `;
@@ -204,11 +237,68 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
     }
   });
 
+  // Dropzone de múltiplos arquivos (com botão "×" para remover individualmente)
+  const dropzone = root.querySelector("#imp-dropzone");
+  const fileInput = root.querySelector("#imp-files");
+  const currentBucket = impState.subtab === "comprovantes" ? "comprovantes" : "arquivos";
+
+  const addPendingFiles = (fileList) => {
+    const queue = impState.pendingFiles[currentBucket] || [];
+    const existingKeys = new Set(queue.map((f) => `${f.name}|${f.size}|${f.lastModified}`));
+    let added = 0;
+    for (const f of fileList || []) {
+      const key = `${f.name}|${f.size}|${f.lastModified}`;
+      if (!existingKeys.has(key)) {
+        queue.push(f);
+        existingKeys.add(key);
+        added += 1;
+      }
+    }
+    impState.pendingFiles[currentBucket] = queue;
+    if (added > 0) reload();
+  };
+
+  if (dropzone && fileInput) {
+    dropzone.addEventListener("click", (e) => {
+      if (e.target.closest(".dropzone-chip-remove")) return;
+      fileInput.click();
+    });
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("is-dragover");
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("is-dragover");
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("is-dragover");
+      addPendingFiles(e.dataTransfer?.files);
+    });
+    fileInput.addEventListener("change", () => {
+      addPendingFiles(fileInput.files);
+      fileInput.value = "";
+    });
+    dropzone.querySelectorAll(".dropzone-chip-remove").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.fileIdx);
+        impState.pendingFiles[currentBucket].splice(idx, 1);
+        reload();
+      });
+    });
+  }
+
   // Upload Comprovantes ou Arquivos Bancários
   root.querySelector("#imp-proc-btn")?.addEventListener("click", async (ev) => {
-    const fileInput = root.querySelector("#imp-files");
-    const files = fileInput?.files;
-    if (!files || !files.length) {
+    const files = impState.pendingFiles[currentBucket] || [];
+    if (!files.length) {
       showToast("Selecione pelo menos um arquivo antes de processar.", "warning");
       return;
     }
@@ -233,6 +323,7 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
       }
       if (res.rows?.length) {
         mergeIntoStaging(res.rows);
+        impState.pendingFiles[currentBucket] = [];
         showToast(`🎉 ${res.count} lançamento(s) carregado(s) para revisão!`, "success");
         reload();
       } else {
@@ -305,7 +396,14 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
       [
         { title: "Importar", field: "Importar", width: 90, hozAlign: "center", formatter: "tickCross", editor: true },
         { title: "Status", field: "Status", width: 125 },
-        { title: "Data", field: "Data", width: 115, editor: "input" },
+        {
+          title: "Data",
+          field: "Data",
+          width: 125,
+          hozAlign: "center",
+          formatter: (cell) => formatDateBR(cell.getValue()),
+          editor: dateInputEditor,
+        },
         { title: "Descrição", field: "Descricao", minWidth: 200, editor: "input" },
         {
           title: "Valor (R$)",

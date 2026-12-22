@@ -15,7 +15,85 @@ const SUBTABS = [
   { id: "finalizacoes_mes", label: "🏁 Término de Parcelas & Alívio" },
   { id: "detalhes_mensais", label: "📅 Cronograma Mensal Futuro" },
   { id: "historico_quitadas", label: "🏁 Histórico de Compras Quitadas" },
+  { id: "glossario", label: "📘 Glossário & Fórmulas" },
 ];
+
+const GLOSSARY_GROUPS = [
+  {
+    title: "💳 Comprometimento de Renda & Fatura",
+    subtitle: "Avalia o peso das parcelas do cartão sobre a sua capacidade mensal de pagamento.",
+    items: [
+      {
+        name: "Comprometimento da Renda (CR)",
+        desc: "Percentual da sua renda mensal líquida já reservado para pagar as parcelas do cartão no mês.",
+        interp: "Idealmente abaixo de 30%. Acima de 40% reduz a margem de manobra para imprevistos.",
+        lhs: "CR",
+        num: "Fatura de Parcelas do Mês",
+        den: "Renda Líquida Mensal",
+        suffix: "× 100%",
+      },
+      {
+        name: "Renda Livre após Parcelas (RL)",
+        desc: "Quanto sobra da renda mensal depois de descontar todas as parcelas programadas para o mês.",
+        interp: "É o valor disponível para despesas à vista, lazer, contas fixas e investimentos.",
+        lhs: "RL",
+        expr: "Renda Líquida Mensal − Fatura de Parcelas do Mês",
+      },
+    ],
+  },
+  {
+    title: "📐 Dívida Residual & Alívio Futuro",
+    subtitle: "Acompanha o estoque total de parcelas restantes e a velocidade com que o orçamento é liberado.",
+    items: [
+      {
+        name: "Saldo Devedor Total (Dívida Residual)",
+        desc: "Soma de todas as parcelas futuras de todas as compras parceladas ainda não quitadas.",
+        interp: "Quanto menor em relação à sua reserva ou renda anual, menor a alavancagem pessoal.",
+        lhs: "SD",
+        expr: "∑ (Valor da Parcela × Parcelas Restantes)",
+      },
+      {
+        name: "Alívio Mensal (Liberação de Fatura)",
+        desc: "Soma das parcelas de compras que terminam em um determinado mês, reduzindo a fatura do mês seguinte.",
+        interp: "Use o alívio para redirecionar dinheiro para reserva de emergência ou aportes.",
+        lhs: "Alívio",
+        expr: "∑ Valor das Parcelas das Compras Quitadas no Mês",
+      },
+      {
+        name: "Prazo Médio de Quitação",
+        desc: "Média ponderada de meses que ainda faltam para quitar o saldo devedor atual.",
+        interp: "Prazos mais curtos dão flexibilidade mais rápida ao seu fluxo de caixa.",
+        lhs: "PMQ",
+        num: "∑ (Valor da Parcela × Meses Restantes)",
+        den: "∑ Valor da Parcela",
+      },
+      {
+        name: "Cobertura pela Reserva (Solvência)",
+        desc: "Quantos meses de parcelas futuras a sua reserva de emergência atual consegue cobrir.",
+        interp: "Idealmente acima de 1,0x em relação ao saldo devedor total.",
+        lhs: "Cobertura",
+        num: "Reserva de Emergência",
+        den: "Saldo Devedor Total",
+      },
+    ],
+  },
+];
+
+function renderFormulaHtml(item) {
+  if (item.expr) {
+    return `<div class="math-formula"><span class="math-lhs">${escapeHtml(item.lhs)}</span> = <span class="math-expr">${escapeHtml(item.expr)}</span></div>`;
+  }
+  const suffix = item.suffix ? ` <span class="math-suffix">${escapeHtml(item.suffix)}</span>` : "";
+  return `
+    <div class="math-formula">
+      <span class="math-lhs">${escapeHtml(item.lhs)}</span> =
+      <span class="math-frac">
+        <span class="math-num">${escapeHtml(item.num)}</span>
+        <span class="math-den">${escapeHtml(item.den)}</span>
+      </span>${suffix}
+    </div>
+  `;
+}
 
 const ccState = {
   subtab: "visao_geral",
@@ -450,5 +528,28 @@ export async function renderCartaoCreditoView({ root, sidebar, showToast, update
       ],
       data.compras_quitadas || []
     );
+  } else if (ccState.subtab === "glossario") {
+    subRoot.innerHTML = GLOSSARY_GROUPS.map(
+      (g) => `
+      <div class="card">
+        <h3>${escapeHtml(g.title)}</h3>
+        <p class="status-caption" style="margin-bottom: 14px;">${escapeHtml(g.subtitle)}</p>
+        <div class="grid-2">
+          ${g.items
+            .map(
+              (item) => `
+            <div class="glossary-item">
+              <div class="glossary-item-title">${escapeHtml(item.name)}</div>
+              <p class="glossary-item-desc">${escapeHtml(item.desc)}</p>
+              ${renderFormulaHtml(item)}
+              <p class="glossary-item-interp">💡 <strong>Interpretação:</strong> ${escapeHtml(item.interp)}</p>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `
+    ).join("");
   }
 }
