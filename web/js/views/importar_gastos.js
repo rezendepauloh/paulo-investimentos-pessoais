@@ -198,7 +198,7 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
           <h3>📋 Área de Revisão, Conciliação e Aprovação (Human-in-the-Loop)</h3>
           <p class="status-caption">Clique em qualquer célula para editar valores, categorias ou contas antes de gravar.</p>
         </div>
-        <div class="btn-row" style="flex: 0 0 auto;">
+        <div class="btn-row btn-row-auto">
           <button id="imp-add-manual" type="button" class="btn">➕ Novo Lançamento</button>
           <button id="imp-clear-btn" type="button" class="btn btn-ghost">🗑️ Limpar Fila</button>
         </div>

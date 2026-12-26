@@ -199,7 +199,7 @@ export async function renderEditorPlanilhasView({ root, sidebar, showToast }) {
             <h3>✏️ ${escapeHtml(activeSheet.title)} ➔ ${escapeHtml(editorState.selectedTab)}</h3>
             <p class="status-caption">Clique em qualquer célula para editar. Use as caixas à esquerda para selecionar linhas a remover.</p>
           </div>
-          <div class="btn-row" style="flex: 0 0 auto;">
+          <div class="btn-row btn-row-auto">
             <button id="ed-add-row" type="button" class="btn">➕ Nova Linha</button>
             <button id="ed-del-rows" type="button" class="btn btn-ghost">🗑️ Remover Selecionadas</button>
             <button id="ed-save-btn" type="button" class="btn btn-primary">💾 Salvar na Planilha &amp; SQLite</button>

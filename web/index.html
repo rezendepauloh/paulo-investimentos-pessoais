@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#0f1117" />
   <meta name="description" content="Painel analítico de gestão patrimonial, carteira de investimentos e controle orçamentário 100% offline-ready." />
@@ -102,9 +102,20 @@
     </header>
 
     <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+    <div id="menu-backdrop" class="menu-backdrop hidden" aria-hidden="true"></div>
 
     <div class="workspace">
       <aside id="sidebar" class="sidebar" aria-label="Filtros e controles contextuais">
+        <div class="sidebar-drawer-header">
+          <span class="sidebar-drawer-title">🎛️ Filtros &amp; Controles</span>
+          <button
+            id="sidebar-close-btn"
+            type="button"
+            class="icon-btn sidebar-close-btn"
+            aria-label="Fechar menu lateral"
+            title="Fechar menu lateral"
+          >✕</button>
+        </div>
         <div id="sidebar-content" class="sidebar-content">
           <p class="muted">Carregando controles contextuais...</p>
         </div>
@@ -133,6 +144,30 @@
         </div>
       </main>
     </div>
+
+    <!-- Barra de Navegação Inferior Exclusiva para Smartphone (<= 640px) -->
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navegação rápida mobile">
+      <button type="button" class="bottom-nav-item nav-tab" data-tab="visao_geral" aria-label="Visão Geral">
+        <span class="bottom-nav-icon" aria-hidden="true">📊</span>
+        <span class="bottom-nav-label">Visão</span>
+      </button>
+      <button type="button" class="bottom-nav-item nav-tab" data-tab="mural_financeiro" aria-label="Mural Financeiro">
+        <span class="bottom-nav-icon" aria-hidden="true">🏠</span>
+        <span class="bottom-nav-label">Mural</span>
+      </button>
+      <button type="button" class="bottom-nav-item nav-tab" data-tab="extratos" aria-label="Extratos">
+        <span class="bottom-nav-icon" aria-hidden="true">📑</span>
+        <span class="bottom-nav-label">Extratos</span>
+      </button>
+      <button type="button" class="bottom-nav-item nav-tab" data-tab="cartao_credito" aria-label="Cartão e Parcelas">
+        <span class="bottom-nav-icon" aria-hidden="true">💳</span>
+        <span class="bottom-nav-label">Cartão</span>
+      </button>
+      <button id="mobile-more-btn" type="button" class="bottom-nav-item" aria-label="Mais páginas" aria-expanded="false" aria-controls="menu-dropdown-panel">
+        <span class="bottom-nav-icon" aria-hidden="true">☰</span>
+        <span class="bottom-nav-label">Mais</span>
+      </button>
+    </nav>
   </div>
 
   <!-- Modal reutilizável nativo (<dialog>) para Dossiê Anual e confirmações -->

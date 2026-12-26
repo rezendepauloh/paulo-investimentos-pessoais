@@ -147,7 +147,7 @@ async function openAnnualDossierModal(anoInicial = null) {
 
       bodyEl.innerHTML = `
         <div class="section-header-row">
-          <div class="form-group" style="margin: 0; width: 160px;">
+          <div class="form-group header-control-select">
             <label for="dossier-year-select">Ano de Referência</label>
             <select id="dossier-year-select">${yearOpts}</select>
           </div>

@@ -11,6 +11,7 @@ from typing import Any, Dict
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -72,6 +73,9 @@ def create_app(init_database: bool = True) -> FastAPI:
         redoc_url=None,
         lifespan=lifespan,
     )
+
+    # Compressão GZip global para JSON, HTML, CSS e JS (exclui automaticamente SSE e binários já comprimidos)
+    application.add_middleware(GZipMiddleware, minimum_size=500, compresslevel=6)
 
     @application.middleware("http")
     async def security_middleware(request: Request, call_next):

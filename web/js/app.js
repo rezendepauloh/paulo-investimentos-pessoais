@@ -108,10 +108,16 @@ const els = {
   dataModeBadge: document.getElementById("data-mode-badge"),
   netStatus: document.getElementById("net-status"),
   offlineBanner: document.getElementById("offline-banner"),
+  topbar: document.querySelector(".topbar"),
+  menuDropdownWrap: document.querySelector(".menu-dropdown-wrap"),
   menuBtn: document.getElementById("menu-dropdown-btn"),
   menuPanel: document.getElementById("menu-dropdown-panel"),
+  menuBackdrop: document.getElementById("menu-backdrop"),
+  mobileBottomNav: document.getElementById("mobile-bottom-nav"),
+  mobileMoreBtn: document.getElementById("mobile-more-btn"),
   logoutBtn: document.getElementById("logout-btn"),
   sidebarToggle: document.getElementById("sidebar-toggle"),
+  sidebarCloseBtn: document.getElementById("sidebar-close-btn"),
   sidebar: document.getElementById("sidebar"),
   sidebarBackdrop: document.getElementById("sidebar-backdrop"),
   sidebarContent: document.getElementById("sidebar-content"),
@@ -148,17 +154,58 @@ function updateConnectivityUI() {
   }
 }
 
+const MOBILE_QUICK_TABS = new Set(["visao_geral", "mural_financeiro", "extratos", "cartao_credito"]);
+const isPhoneViewport = () => window.matchMedia("(max-width: 640px)").matches;
+const isTabletOrMobile = () => window.matchMedia("(max-width: 1024px)").matches;
+
+function syncBodyScrollLock() {
+  const sidebarOpenMobile = isTabletOrMobile() && !els.sidebar.classList.contains("collapsed");
+  const menuOpenMobile = isPhoneViewport() && !els.menuPanel.classList.contains("hidden");
+  document.body.classList.toggle("drawer-open", sidebarOpenMobile || menuOpenMobile);
+}
+
+function syncMenuPanelHost() {
+  if (!els.menuPanel || !els.menuDropdownWrap || !els.appShell) return;
+  // Evita que backdrop-filter da .topbar crie containing block para position: fixed no mobile
+  if (isPhoneViewport()) {
+    if (els.menuPanel.parentElement !== els.appShell) {
+      els.appShell.appendChild(els.menuPanel);
+    }
+  } else if (els.menuPanel.parentElement !== els.menuDropdownWrap) {
+    els.menuDropdownWrap.appendChild(els.menuPanel);
+    els.menuBackdrop?.classList.add("hidden");
+  }
+}
+
 function closeMenu(restoreFocus = false) {
   els.menuPanel.classList.add("hidden");
   els.menuBtn.setAttribute("aria-expanded", "false");
+  els.mobileMoreBtn?.setAttribute("aria-expanded", "false");
+  els.menuBackdrop?.classList.add("hidden");
+  syncBodyScrollLock();
   if (restoreFocus) {
-    els.menuBtn.focus();
+    if (isPhoneViewport() && els.mobileMoreBtn) {
+      els.mobileMoreBtn.focus();
+    } else {
+      els.menuBtn.focus();
+    }
   }
 }
 
 function openMenu(focusFirst = false) {
+  syncMenuPanelHost();
+  if (isPhoneViewport() && !els.sidebar.classList.contains("collapsed")) {
+    els.sidebar.classList.add("collapsed");
+    els.sidebarToggle.setAttribute("aria-expanded", "false");
+    els.sidebarBackdrop.classList.add("hidden");
+  }
   els.menuPanel.classList.remove("hidden");
   els.menuBtn.setAttribute("aria-expanded", "true");
+  els.mobileMoreBtn?.setAttribute("aria-expanded", "true");
+  if (isPhoneViewport()) {
+    els.menuBackdrop?.classList.remove("hidden");
+  }
+  syncBodyScrollLock();
   if (focusFirst) {
     const first = els.menuPanel.querySelector(".menu-item");
     first?.focus();
@@ -166,12 +213,25 @@ function openMenu(focusFirst = false) {
 }
 
 function setupMenuPopover() {
-  els.menuBtn.addEventListener("click", (ev) => {
+  syncMenuPanelHost();
+  window.matchMedia("(max-width: 640px)").addEventListener("change", () => {
+    syncMenuPanelHost();
+    if (!isPhoneViewport()) {
+      els.menuBackdrop?.classList.add("hidden");
+    }
+    syncBodyScrollLock();
+  });
+
+  const toggleMenu = (ev) => {
     ev.stopPropagation();
     const isHidden = els.menuPanel.classList.contains("hidden");
     if (isHidden) openMenu(false);
     else closeMenu(false);
-  });
+  };
+
+  els.menuBtn.addEventListener("click", toggleMenu);
+  els.mobileMoreBtn?.addEventListener("click", toggleMenu);
+  els.menuBackdrop?.addEventListener("click", () => closeMenu(false));
 
   els.menuBtn.addEventListener("keydown", (ev) => {
     if (ev.key === "ArrowDown") {
@@ -204,12 +264,16 @@ function setupMenuPopover() {
   });
 
   document.addEventListener("click", (ev) => {
-    if (!els.menuPanel.contains(ev.target) && ev.target !== els.menuBtn) {
+    if (
+      !els.menuPanel.contains(ev.target) &&
+      ev.target !== els.menuBtn &&
+      !els.mobileMoreBtn?.contains(ev.target)
+    ) {
       closeMenu(false);
     }
   });
 
-  els.menuPanel.querySelectorAll(".nav-tab").forEach((btn) => {
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       const tab = btn.dataset.tab;
       closeMenu(false);
@@ -218,9 +282,21 @@ function setupMenuPopover() {
   });
 }
 
+function setupTopbarObserver() {
+  if (!els.topbar || typeof ResizeObserver === "undefined") return;
+  const applyHeight = () => {
+    const h = Math.ceil(els.topbar.getBoundingClientRect().height);
+    if (h > 0) {
+      document.documentElement.style.setProperty("--topbar-actual-height", `${h}px`);
+    }
+  };
+  applyHeight();
+  const observer = new ResizeObserver(applyHeight);
+  observer.observe(els.topbar);
+}
+
 function setupSidebar() {
-  const isMobile = () => window.matchMedia("(max-width: 1024px)").matches;
-  if (isMobile()) {
+  if (isTabletOrMobile()) {
     els.sidebar.classList.add("collapsed");
     els.sidebarToggle.setAttribute("aria-expanded", "false");
   }
@@ -231,15 +307,45 @@ function setupSidebar() {
         ? els.sidebar.classList.toggle("collapsed", forceCollapse)
         : els.sidebar.classList.toggle("collapsed");
     els.sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
-    if (isMobile()) {
+    if (isTabletOrMobile()) {
+      if (!collapsed) closeMenu(false);
       els.sidebarBackdrop.classList.toggle("hidden", collapsed);
     } else {
       els.sidebarBackdrop.classList.add("hidden");
     }
+    syncBodyScrollLock();
   };
 
   els.sidebarToggle.addEventListener("click", () => toggle());
+  els.sidebarCloseBtn?.addEventListener("click", () => {
+    toggle(true);
+    els.sidebarToggle.focus();
+  });
   els.sidebarBackdrop.addEventListener("click", () => toggle(true));
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      if (!els.menuPanel.classList.contains("hidden")) {
+        closeMenu(true);
+      } else if (isTabletOrMobile() && !els.sidebar.classList.contains("collapsed")) {
+        toggle(true);
+        els.sidebarToggle.focus();
+      }
+    }
+  });
+
+  window.matchMedia("(max-width: 1024px)").addEventListener("change", (mq) => {
+    if (mq.matches) {
+      els.sidebar.classList.add("collapsed");
+      els.sidebarToggle.setAttribute("aria-expanded", "false");
+      els.sidebarBackdrop.classList.add("hidden");
+    } else {
+      els.sidebar.classList.remove("collapsed");
+      els.sidebarToggle.setAttribute("aria-expanded", "true");
+      els.sidebarBackdrop.classList.add("hidden");
+    }
+    syncBodyScrollLock();
+  });
 }
 
 function renderTasksBanner(snapshot, forceOpen = false) {
@@ -337,9 +443,16 @@ async function navigateTo(tabId, replaceUrl = false, subtabOverride = null) {
   els.pageSubtitle.textContent = info.subtitle;
   document.title = `${info.title} — Paulo Finanças`;
 
-  els.menuPanel.querySelectorAll(".nav-tab").forEach((btn) => {
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === resolvedTab);
   });
+  els.mobileMoreBtn?.classList.toggle("active", !MOBILE_QUICK_TABS.has(resolvedTab));
+  if (isTabletOrMobile() && !els.sidebar.classList.contains("collapsed") && tabChanged) {
+    els.sidebar.classList.add("collapsed");
+    els.sidebarToggle.setAttribute("aria-expanded", "false");
+    els.sidebarBackdrop.classList.add("hidden");
+    syncBodyScrollLock();
+  }
 
   const url = new URL(window.location.href);
   const currentSubtab =
@@ -480,9 +593,15 @@ async function bootstrap() {
   registerServiceWorker();
   setupMenuPopover();
   setupSidebar();
+  setupTopbarObserver();
   setupAuthForm();
 
   els.dialogClose?.addEventListener("click", () => els.dialog?.close());
+  els.dialog?.addEventListener("click", (ev) => {
+    if (ev.target === els.dialog) {
+      els.dialog.close();
+    }
+  });
 
   window.addEventListener("online", updateConnectivityUI);
   window.addEventListener("offline", updateConnectivityUI);

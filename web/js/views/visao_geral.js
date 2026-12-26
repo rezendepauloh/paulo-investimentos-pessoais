@@ -357,7 +357,7 @@ export async function renderVisaoGeralView({ root, sidebar, showToast, updateMod
     <div class="card">
       <div class="section-header-row">
         <h3>📊 Evolução Mensal de Receitas, Despesas e Dividendos</h3>
-        <div class="form-group" style="margin: 0; min-width: 150px;">
+        <div class="form-group header-control-select">
           <select id="vg-monthly-year" aria-label="Filtrar ano da evolução mensal">
             <option value="all">Todos os anos</option>
           </select>
@@ -409,10 +409,16 @@ export async function renderVisaoGeralView({ root, sidebar, showToast, updateMod
         y: totals.map((t) => t.value),
         marker: { color: ["#00e676", "#ff5252", "#38bdf8"] },
         text: totals.map((t) => fmtMoney(t.value)),
-        textposition: "auto",
+        textposition: "outside",
+        textangle: 0,
+        cliponaxis: false,
       },
     ],
-    { title: { text: "Comparativo de Caixa Realizado", font: { size: 15 } }, showlegend: false }
+    {
+      title: { text: "Comparativo de Caixa Realizado", font: { size: 15 } },
+      showlegend: false,
+      margin: { t: 48, b: 48 },
+    }
   );
 
   // Maiores Proventos por Ativo
@@ -428,10 +434,16 @@ export async function renderVisaoGeralView({ root, sidebar, showToast, updateMod
           y: topDivs.map((d) => d.value),
           marker: { color: "#00e676" },
           text: topDivs.map((d) => fmtMoney(d.value)),
-          textposition: "auto",
+          textposition: "outside",
+          textangle: 0,
+          cliponaxis: false,
         },
       ],
-      { title: { text: "Maiores Proventos por Ativo", font: { size: 15 } }, showlegend: false }
+      {
+        title: { text: "Maiores Proventos por Ativo", font: { size: 15 } },
+        showlegend: false,
+        margin: { t: 48, b: 48 },
+      }
     );
   } else if (divEl) {
     divEl.innerHTML = `<p class="muted" style="padding:20px;">Nenhum provento registrado no período.</p>`;
