@@ -447,7 +447,7 @@ export async function renderCartaoCreditoView({ root, sidebar, showToast, update
       <div class="card">
         <div class="section-header-row">
           <h3>🏁 Compras Parceladas que Finalizam no Mês</h3>
-          <div style="width: 180px;">
+          <div class="header-control-select">
             <select id="cc-mes-termino">${selOpts}</select>
           </div>
         </div>
@@ -488,7 +488,7 @@ export async function renderCartaoCreditoView({ root, sidebar, showToast, update
       <div class="card">
         <div class="section-header-row">
           <h3>📅 Cronograma Mensal de Parcelas Vincendas</h3>
-          <div style="width: 180px;">
+          <div class="header-control-select">
             <select id="cc-mes-cron">${selOpts}</select>
           </div>
         </div>

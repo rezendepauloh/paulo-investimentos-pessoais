@@ -111,7 +111,7 @@ export async function renderConfiguracoesView({ root, sidebar, showToast, update
             <h3>📋 Logs do Sistema (com Redação de Segredos)</h3>
             <p class="status-caption">Filtre por categoria, nível ou texto para diagnosticar erros e copiar para análise.</p>
           </div>
-          <div class="btn-row" style="flex: 0 0 auto;">
+          <div class="btn-row btn-row-auto">
             <button id="log-copy-btn" type="button" class="btn">📋 Copiar Logs</button>
             <button id="log-refresh-btn" type="button" class="btn btn-primary">🔄 Atualizar</button>
           </div>

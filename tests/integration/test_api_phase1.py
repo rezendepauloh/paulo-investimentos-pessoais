@@ -155,6 +155,29 @@ class TestApiPhase1(unittest.TestCase):
             self.assertEqual(icon_resp.status_code, 200)
             self.assertIn("<svg", icon_resp.text)
 
+    def test_gzip_compression_preserves_security_headers(self):
+        with patch.dict(os.environ, self.base_env, clear=False):
+            client = self._make_client()
+
+            resp = client.get("/css/app.css", headers={"Accept-Encoding": "gzip"})
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.headers.get("content-encoding"), "gzip")
+            self.assertIn("Accept-Encoding", resp.headers.get("vary", ""))
+            self.assertEqual(resp.headers.get("x-content-type-options"), "nosniff")
+            self.assertIn("default-src 'self'", resp.headers.get("content-security-policy", ""))
+
+            # Verifica resposta HTML da SPA também comprimida
+            index_resp = client.get("/", headers={"Accept-Encoding": "gzip"})
+            self.assertEqual(index_resp.status_code, 200)
+            self.assertEqual(index_resp.headers.get("content-encoding"), "gzip")
+
+            # Host inválido continua bloqueado em 403 pelo middleware de segurança mais externo
+            bad_host = client.get(
+                "/api/health",
+                headers={"Host": "evil.attacker.com", "Accept-Encoding": "gzip"},
+            )
+            self.assertEqual(bad_host.status_code, 403)
+
 
 if __name__ == "__main__":
     unittest.main()

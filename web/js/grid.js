@@ -60,13 +60,17 @@ export function renderDataGrid(container, columns, data, options = {}) {
   const el = typeof container === "string" ? document.querySelector(container) : container;
   if (!el || !window.Tabulator) return null;
 
+  const isMobile = window.matchMedia("(max-width: 640px)").matches;
+
   return new window.Tabulator(el, {
     data: Array.isArray(data) ? data : [],
     columns: Array.isArray(columns) ? columns : [],
-    layout: "fitColumns",
-    responsiveLayout: "collapse",
+    layout: options.layout || (isMobile ? "fitDataStretch" : "fitColumns"),
+    responsiveLayout: options.responsiveLayout ?? (isMobile ? false : "collapse"),
+    responsiveLayoutCollapseStartOpen: false,
     pagination: options.pagination ?? true,
-    paginationSize: options.paginationSize ?? 20,
+    paginationSize: options.paginationSize ?? (isMobile ? 12 : 20),
+    paginationButtonCount: options.paginationButtonCount ?? (isMobile ? 3 : 5),
     placeholder: options.placeholder || "Nenhum registro encontrado.",
     langs: {
       "pt-br": {

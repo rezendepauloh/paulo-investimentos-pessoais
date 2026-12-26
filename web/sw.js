@@ -6,7 +6,8 @@
  * - Suporta limpeza de CACHE_API sob comando de logout via postMessage
  */
 
-const CACHE_STATIC = "pinv-static-v4";
+const CACHE_STATIC = "pinv-static-v9";
+const CACHE_VENDOR = "pinv-vendor-v1";
 const CACHE_API = "pinv-api-v1";
 
 const APP_SHELL = [
@@ -32,11 +33,9 @@ const APP_SHELL = [
   "/js/views/configuracoes.js",
 ];
 
-const VENDOR_ASSETS = [
+const VENDOR_ASSETS_LIGHT = [
   "/vendor/fonts/fonts.css",
   "/vendor/tabulator/tabulator_midnight.min.css",
-  "/vendor/tabulator/tabulator.min.js",
-  "/vendor/plotly/plotly.min.js",
   "/vendor/plotly/plotly-locale-pt-br.js",
   "/vendor/marked/marked.min.js",
   "/vendor/dompurify/purify.min.js",
@@ -44,19 +43,18 @@ const VENDOR_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_STATIC)
-      .then(async (cache) => {
-        await cache.addAll(APP_SHELL);
-        // Precache tolerante para assets /vendor/ caso ainda estejam sendo populados
-        await Promise.allSettled(VENDOR_ASSETS.map((url) => cache.add(url)));
-      })
-      .then(() => self.skipWaiting())
+    Promise.all([
+      caches.open(CACHE_STATIC).then((cache) => cache.addAll(APP_SHELL)),
+      // Evita duplicar o download de 4.4MB do plotly.min.js durante o install (fica em CACHE_VENDOR sob demanda)
+      caches
+        .open(CACHE_VENDOR)
+        .then((cache) => Promise.allSettled(VENDOR_ASSETS_LIGHT.map((url) => cache.add(url)))),
+    ]).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (event) => {
-  const keep = new Set([CACHE_STATIC, CACHE_API]);
+  const keep = new Set([CACHE_STATIC, CACHE_VENDOR, CACHE_API]);
   event.waitUntil(
     caches
       .keys()
@@ -87,14 +85,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 1. Assets vendored (/vendor/, incluindo fontes .woff2) -> Cache-First
+  // 1. Assets vendored (/vendor/, incluindo fontes .woff2 e plotly.min.js) -> Cache-First em bucket dedicado
   if (url.pathname.startsWith("/vendor/")) {
     event.respondWith(
-      caches.open(CACHE_STATIC).then(async (cache) => {
+      caches.open(CACHE_VENDOR).then(async (cache) => {
         const cached = await cache.match(req);
-        if (cached) return cached;
+        if (cached && cached.ok) return cached;
         const fresh = await fetch(req);
-        if (fresh.ok) cache.put(req, fresh.clone());
+        const contentLen = fresh.headers.get("content-length");
+        if (fresh.ok && fresh.status === 200 && (contentLen === null || Number(contentLen) > 0)) {
+          cache.put(req, fresh.clone());
+        }
         return fresh;
       })
     );
