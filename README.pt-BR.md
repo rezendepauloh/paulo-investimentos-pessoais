@@ -159,6 +159,10 @@ paulo-investimentos-pessoais/
 ├── uv.lock                     # Lockfile determinístico (uv)
 ├── cspell.json                 # Dicionário do verificador ortográfico
 │
+├── .github/                    # Automação CI/CD (GitHub Actions)
+│   └── workflows/
+│       └── deploy.yml          # Deploy automático no homelab (UmbrelOS) via self-hosted runner
+│
 ├── Docs/                       # 📚 Central Unificada de Documentação Técnica (EN + PT-BR)
 │   ├── README.md               # Índice mestre navegável (Inglês)
 │   ├── README.pt-BR.md         # Índice mestre navegável (Português)

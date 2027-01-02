@@ -1,0 +1,96 @@
+name: Deploy to Homelab (UmbrelOS)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homelab-deploy-paulo-investimentos-pessoais
+  cancel-in-progress: false
+
+env:
+  STACK_DIR: /home/umbrel/umbrelos-scripts/compose/paulo-investimentos-pessoais
+
+jobs:
+  deploy:
+    name: Deploy to Homelab (UmbrelOS)
+    runs-on: [self-hosted, homelab, umbrel]
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync repository files to UmbrelOS stack directory
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$STACK_DIR" "$STACK_DIR/data" "$STACK_DIR/logs"
+
+          if command -v rsync >/dev/null 2>&1; then
+            echo "Syncing files to $STACK_DIR using rsync..."
+            rsync -a --delete \
+              --exclude='/.git' \
+              --include='/.env.example' \
+              --exclude='/.env' \
+              --exclude='/.env.*' \
+              --exclude='/data' \
+              --exclude='/logs' \
+              --exclude='/uploads' \
+              --exclude='/backups' \
+              --exclude='/certs' \
+              --exclude='/temp' \
+              --exclude='/scratch' \
+              --exclude='/web/vendor' \
+              --exclude='__pycache__' \
+              --exclude='.pytest_cache' \
+              --exclude='.venv' \
+              --exclude='venv' \
+              ./ "$STACK_DIR/"
+          else
+            echo "rsync not found; syncing files to $STACK_DIR using tar fallback..."
+            tar -cf - \
+              --exclude='./.git' \
+              --exclude='./.env' \
+              --exclude='./data' \
+              --exclude='./logs' \
+              --exclude='./uploads' \
+              --exclude='./backups' \
+              --exclude='./certs' \
+              --exclude='./temp' \
+              --exclude='./scratch' \
+              --exclude='./web/vendor' \
+              --exclude='__pycache__' \
+              --exclude='.pytest_cache' \
+              --exclude='.venv' \
+              --exclude='venv' \
+              . | tar -xf - -C "$STACK_DIR"
+          fi
+
+      - name: Build and deploy Docker Compose stack
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cd "$STACK_DIR"
+
+          if [ -f "VERSION" ]; then
+            export APP_VERSION="$(tr -d '[:space:]' < VERSION)"
+          fi
+
+          if [ -f "docker-compose.server.yml" ]; then
+            COMPOSE_ARGS=(-f docker-compose.server.yml)
+          elif [ -f "compose.yaml" ]; then
+            COMPOSE_ARGS=(-f compose.yaml)
+          else
+            COMPOSE_ARGS=()
+          fi
+
+          docker compose "${COMPOSE_ARGS[@]}" up -d --build
+          docker compose "${COMPOSE_ARGS[@]}" ps

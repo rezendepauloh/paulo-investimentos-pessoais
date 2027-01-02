@@ -4,8 +4,9 @@
 
 <!-- doc-ref: 00-iniciar.sh::start_system -->
 <!-- doc-ref: 00-iniciar.sh::rodar_testes -->
+<!-- doc-ref: .github/workflows/deploy.yml -->
 
-> **Objective:** Step-by-step instructions for running the development environment (WSL/Linux) and production environment (Homelab Server / Dockge).
+> **Objective:** Step-by-step instructions for running the development environment (WSL/Linux) and production environment (Homelab Server / Dockge / UmbrelOS).
 
 ---
 
@@ -77,3 +78,14 @@ The application will be available locally at: **`http://127.0.0.1:8502`** (or on
    chmod 750 . data logs && chmod 600 .env data/credentials.json
    docker compose -f docker-compose.server.yml up -d --build --force-recreate app
    ```
+
+---
+
+## 5. Automated CI/CD Deployment (GitHub Actions + UmbrelOS)
+
+The workflow [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) (`Deploy to Homelab (UmbrelOS)`) automates production deployment using the organization's self-hosted runner (`[self-hosted, homelab, umbrel]`):
+
+- **Triggers:** Automatic on `push` to `main`, or manual via `workflow_dispatch`.
+- **Concurrency:** Serialized under group `homelab-deploy-paulo-investimentos-pessoais` (`cancel-in-progress: false`) with a `15`-minute timeout.
+- **File Synchronization:** Synchronizes the repository to `/home/umbrel/umbrelos-scripts/compose/paulo-investimentos-pessoais` using `rsync -a --delete` (with automatic `tar` fallback when `rsync` is unavailable), while preserving and excluding local runtime/state paths (`.git`, `.env`, `.env.*`, `data`, `logs`, `uploads`, `backups`, `certs`, `temp`, `scratch`, `web/vendor`, `__pycache__`, `.pytest_cache`, `.venv`, and `venv`).
+- **Stack Rollout:** Exports `APP_VERSION` from `VERSION` when present, runs `docker compose -f docker-compose.server.yml up -d --build` (falling back to `compose.yaml` or default `docker compose`), and finishes with `ps` to confirm the container is up.

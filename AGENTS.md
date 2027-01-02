@@ -96,6 +96,10 @@ paulo-investimentos-pessoais/
 ├── uv.lock                     # Lockfile determinístico de dependências (uv)
 ├── cspell.json                 # Dicionário de termos do verificador ortográfico
 │
+├── .github/                    # Automação CI/CD (GitHub Actions)
+│   └── workflows/
+│       └── deploy.yml          # Deploy automático no homelab (UmbrelOS) via self-hosted runner
+│
 ├── data/                       # Armazenamento local de credenciais e bancos
 │   ├── credentials.json        # Chave de Serviço Google Cloud (ignorado no Git)
 │   ├── investimentos.db        # Banco de dados local SQLite
