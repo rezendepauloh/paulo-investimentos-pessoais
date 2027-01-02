@@ -78,8 +78,8 @@ export async function renderConfiguracoesView({ root, sidebar, showToast, update
     .map(
       (row) => `
       <tr>
-        <td><strong>${escapeHtml(row.item)}</strong></td>
-        <td class="mono">${escapeHtml(row.value)}</td>
+        <td class="cell-card-title"><strong>${escapeHtml(row.item)}</strong></td>
+        <td class="mono" data-label="Status / Valor">${escapeHtml(row.value)}</td>
       </tr>
     `
     )
@@ -270,8 +270,8 @@ export async function renderConfiguracoesView({ root, sidebar, showToast, update
         </button>
         <div class="card-divider"></div>
         <h3>🖥️ Diagnóstico do Sistema</h3>
-        <div class="data-table-wrap">
-          <table class="data-table">
+        <div class="data-table-wrap has-cards">
+          <table class="data-table responsive-cards">
             <thead>
               <tr><th>Item</th><th>Status / Valor</th></tr>
             </thead>

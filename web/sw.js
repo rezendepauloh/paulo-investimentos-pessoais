@@ -6,7 +6,7 @@
  * - Suporta limpeza de CACHE_API sob comando de logout via postMessage
  */
 
-const CACHE_STATIC = "pinv-static-v9";
+const CACHE_STATIC = "pinv-static-v11";
 const CACHE_VENDOR = "pinv-vendor-v1";
 const CACHE_API = "pinv-api-v1";
 

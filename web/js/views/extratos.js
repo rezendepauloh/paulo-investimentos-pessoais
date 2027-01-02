@@ -266,7 +266,41 @@ export async function renderExtratosView({ root, sidebar, showToast, updateModeB
   });
 
   const rows = data.rows || [];
+  const mobileCardBySubtab = {
+    receitas: {
+      titleField: "Nome",
+      subtitleField: "Recebido em",
+      badgeField: "Categoria",
+      highlightField: "Valor",
+      highlightClass: () => "val-pos",
+    },
+    despesas: {
+      titleField: "Nome",
+      subtitleField: "Gasto em",
+      badgeField: "Categoria",
+      highlightField: "Valor",
+      highlightClass: () => "val-neg",
+    },
+    dividendos: {
+      titleField: ["Ativo", "Nome"],
+      subtitleField: "Recebido em",
+      badgeField: "Categoria",
+      highlightField: "Valor",
+      highlightClass: () => "val-pos",
+    },
+    ordens: {
+      titleField: ["Papel", "papel"],
+      subtitleField: ["data envio", "Data envio"],
+      badgeField: ["Compra/Venda", "compra_venda"],
+      highlightField: ["Total líquido", "total_liquido"],
+    },
+  };
+
   activeGrid = renderDataGrid(root.querySelector("#ext-grid"), buildColumnsForSubtab(extState.subtab, rows), rows, {
     paginationSize: 25,
+    mobileCard: {
+      paginationSize: 12,
+      ...(mobileCardBySubtab[extState.subtab] || {}),
+    },
   });
 }

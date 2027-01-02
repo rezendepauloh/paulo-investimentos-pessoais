@@ -335,7 +335,16 @@ export async function renderCartaoCreditoView({ root, sidebar, showToast, update
         { title: "Valor/Mês", field: "valor_parcela", hozAlign: "right", formatter: moneyFormatter },
       ],
       soon,
-      { paginationSize: 8 }
+      {
+        paginationSize: 8,
+        mobileCard: {
+          titleField: "nome_base",
+          subtitleField: "mes_termino",
+          badgeField: "progresso",
+          highlightField: "valor_parcela",
+          highlightClass: () => "val-neg",
+        },
+      }
     );
   } else if (ccState.subtab === "analise_contabil") {
     const ind = data.indicators || {};
@@ -430,7 +439,16 @@ export async function renderCartaoCreditoView({ root, sidebar, showToast, update
         { title: "Saldo Devedor", field: "valor_restante", hozAlign: "right", formatter: moneyFormatter },
         { title: "Término", field: "mes_termino", width: 105 },
       ],
-      data.compras_ativas || []
+      data.compras_ativas || [],
+      {
+        mobileCard: {
+          titleField: "nome_base",
+          subtitleField: "mes_termino",
+          badgeField: "categoria",
+          highlightField: "valor_parcela",
+          highlightClass: () => "val-neg",
+        },
+      }
     );
   } else if (ccState.subtab === "finalizacoes_mes") {
     const mesesTerm = filters.meses_termino || [];
@@ -471,7 +489,16 @@ export async function renderCartaoCreditoView({ root, sidebar, showToast, update
         { title: "Última Parcela", field: "progresso", width: 120 },
         { title: "Alívio Mensal", field: "valor_parcela", hozAlign: "right", formatter: moneyFormatter },
       ],
-      finRows
+      finRows,
+      {
+        mobileCard: {
+          titleField: "nome_base",
+          subtitleField: "progresso",
+          badgeField: "categoria",
+          highlightField: "valor_parcela",
+          highlightClass: () => "val-pos",
+        },
+      }
     );
   } else if (ccState.subtab === "detalhes_mensais") {
     const mesesCron = filters.meses_cronograma || [];
@@ -512,7 +539,16 @@ export async function renderCartaoCreditoView({ root, sidebar, showToast, update
         { title: "Conta", field: "conta", width: 130 },
         { title: "Valor", field: "valor", hozAlign: "right", formatter: moneyFormatter },
       ],
-      detRows
+      detRows,
+      {
+        mobileCard: {
+          titleField: "nome_base",
+          subtitleField: "parcela_formatada",
+          badgeField: "categoria",
+          highlightField: "valor",
+          highlightClass: () => "val-neg",
+        },
+      }
     );
   } else if (ccState.subtab === "historico_quitadas") {
     subRoot.innerHTML = `<div class="card"><h3>🏁 Histórico de Compras Quitadas</h3><div id="cc-quit-grid"></div></div>`;
@@ -526,7 +562,15 @@ export async function renderCartaoCreditoView({ root, sidebar, showToast, update
         { title: "Valor Parcela", field: "valor_parcela", hozAlign: "right", formatter: moneyFormatter },
         { title: "Quitado em", field: "mes_termino", width: 110 },
       ],
-      data.compras_quitadas || []
+      data.compras_quitadas || [],
+      {
+        mobileCard: {
+          titleField: "nome_base",
+          subtitleField: "mes_termino",
+          badgeField: "categoria",
+          highlightField: "valor_parcela",
+        },
+      }
     );
   } else if (ccState.subtab === "glossario") {
     subRoot.innerHTML = GLOSSARY_GROUPS.map(

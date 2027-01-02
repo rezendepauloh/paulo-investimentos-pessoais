@@ -197,7 +197,7 @@ export async function renderEditorPlanilhasView({ root, sidebar, showToast }) {
         <div class="section-header-row">
           <div>
             <h3>✏️ ${escapeHtml(activeSheet.title)} ➔ ${escapeHtml(editorState.selectedTab)}</h3>
-            <p class="status-caption">Clique em qualquer célula para editar. Use as caixas à esquerda para selecionar linhas a remover.</p>
+            <p class="status-caption">No desktop, clique em qualquer célula para editar; no celular, toque em <strong>✏️ Editar</strong> no card. Use as caixas para selecionar linhas a remover.</p>
           </div>
           <div class="btn-row btn-row-auto">
             <button id="ed-add-row" type="button" class="btn">➕ Nova Linha</button>
@@ -210,9 +210,27 @@ export async function renderEditorPlanilhasView({ root, sidebar, showToast }) {
     `;
 
     const gridCols = buildEditorColumns(editorState.selectedTab, editorState.columns, editorState.options);
+    const isOrdersTab = editorState.selectedTab === "Ordens";
     editorGrid = renderDataGrid(root.querySelector("#ed-grid"), gridCols, sheetData.rows || [], {
       paginationSize: 30,
       selectableRows: true,
+      mobileCard: {
+        editable: true,
+        allowDelete: true,
+        openModalOnAdd: true,
+        paginationSize: 12,
+        titleField: isOrdersTab ? ["Papel", "papel", "Nome"] : ["Nome", "Descrição", "Descricao", "Papel"],
+        subtitleField: isOrdersTab
+          ? ["data envio", "Data envio", "Data"]
+          : ["Gasto em", "Recebido em", "Data"],
+        badgeField: isOrdersTab ? ["Compra/Venda", "compra_venda"] : "Categoria",
+        highlightField: isOrdersTab ? ["Total líquido", "total_liquido", "Valor"] : "Valor",
+        modalTitle: `✏️ Editar Linha — ${editorState.selectedTab}`,
+        modalTitleNew: `➕ Nova Linha — ${editorState.selectedTab}`,
+        onDeleteRow: () => {
+          showToast("Linha removida da visualização. Clique em Salvar para confirmar.", "warning");
+        },
+      },
     });
 
     // Aplica filtro textual se já digitado
