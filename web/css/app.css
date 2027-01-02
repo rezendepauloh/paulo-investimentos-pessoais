@@ -254,6 +254,15 @@ pre,
   flex-shrink: 0;
 }
 
+.clock-mobile {
+  display: none;
+}
+
+.clock-desktop {
+  display: inline-flex;
+  align-items: center;
+}
+
 /* ==========================================================================
    MENU POPOVER DRAWER (IDÊNTICO AO HEADER CLÁSSICO)
    ========================================================================== */
@@ -1748,6 +1757,7 @@ textarea:focus {
   .dashboard-title {
     font-size: 16px;
     line-height: 1.25;
+    flex: 1 1 100%;
   }
 
   .dashboard-subtitle {
@@ -1759,7 +1769,13 @@ textarea:focus {
     padding: 1px 6px;
   }
 
-  .clock {
+  .clock-desktop {
+    display: none;
+  }
+
+  .clock-mobile {
+    display: inline-flex;
+    align-items: center;
     font-size: 10px;
     padding: 1px 6px;
     border-radius: 999px;

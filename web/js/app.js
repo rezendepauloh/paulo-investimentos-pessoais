@@ -104,14 +104,12 @@ const els = {
   appShell: document.getElementById("app-shell"),
   pageTitle: document.getElementById("page-title"),
   pageSubtitle: document.getElementById("page-subtitle"),
-  titleRow: document.querySelector(".title-row"),
   appVersion: document.getElementById("app-version"),
   dataModeBadge: document.getElementById("data-mode-badge"),
   netStatus: document.getElementById("net-status"),
-  clock: document.getElementById("clock"),
+  clocks: document.querySelectorAll("[data-clock]"),
   offlineBanner: document.getElementById("offline-banner"),
   topbar: document.querySelector(".topbar"),
-  topbarRight: document.querySelector(".topbar-right"),
   menuDropdownWrap: document.querySelector(".menu-dropdown-wrap"),
   menuBtn: document.getElementById("menu-dropdown-btn"),
   menuPanel: document.getElementById("menu-dropdown-panel"),
@@ -216,36 +214,25 @@ function openMenu(focusFirst = false) {
 }
 
 function updateClock() {
-  if (!els.clock) return;
-  els.clock.textContent = new Date().toLocaleTimeString("pt-BR", {
-    timeZone: "America/Campo_Grande",
-    hour12: false,
-  });
-}
-
-function syncClockHost() {
-  if (!els.clock) return;
-  if (isPhoneViewport()) {
-    if (els.titleRow && els.appVersion) {
-      const targetAfter = els.appVersion.nextSibling;
-      if (els.clock.parentElement !== els.titleRow || els.clock !== targetAfter) {
-        els.titleRow.insertBefore(els.clock, targetAfter);
-      }
-    }
-  } else if (els.topbarRight && els.netStatus) {
-    const targetAfter = els.netStatus.nextSibling;
-    if (els.clock.parentElement !== els.topbarRight || els.clock !== targetAfter) {
-      els.topbarRight.insertBefore(els.clock, targetAfter);
-    }
+  if (!els.clocks || !els.clocks.length) return;
+  let formatted;
+  try {
+    formatted = new Date().toLocaleTimeString("pt-BR", {
+      timeZone: "America/Campo_Grande",
+      hour12: false,
+    });
+  } catch {
+    formatted = new Date().toLocaleTimeString("pt-BR");
   }
+  els.clocks.forEach((el) => {
+    el.textContent = formatted;
+  });
 }
 
 function setupMenuPopover() {
   syncMenuPanelHost();
-  syncClockHost();
   window.matchMedia("(max-width: 640px)").addEventListener("change", () => {
     syncMenuPanelHost();
-    syncClockHost();
     if (!isPhoneViewport()) {
       els.menuBackdrop?.classList.add("hidden");
     }
@@ -612,9 +599,16 @@ function setupAuthForm() {
 function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        // Falha silenciosa em ambientes sem suporte a SW
-      });
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          if (reg && typeof reg.update === "function") {
+            reg.update().catch(() => {});
+          }
+        })
+        .catch(() => {
+          // Falha silenciosa em ambientes sem suporte a SW
+        });
     });
   }
 }

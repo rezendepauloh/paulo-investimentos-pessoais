@@ -218,7 +218,11 @@ def create_app(init_database: bool = True) -> FastAPI:
         path = WEB_DIR / "index.html"
         if not path.is_file():
             raise HTTPException(status_code=404, detail="Interface web ainda não disponível.")
-        return FileResponse(path, media_type="text/html; charset=utf-8")
+        return FileResponse(
+            path,
+            media_type="text/html; charset=utf-8",
+            headers={"Cache-Control": "no-cache"},
+        )
 
     return application
 

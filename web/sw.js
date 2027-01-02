@@ -6,7 +6,7 @@
  * - Suporta limpeza de CACHE_API sob comando de logout via postMessage
  */
 
-const CACHE_STATIC = "pinv-static-v12";
+const CACHE_STATIC = "pinv-static-v13";
 const CACHE_VENDOR = "pinv-vendor-v1";
 const CACHE_API = "pinv-api-v1";
 
@@ -123,27 +123,23 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3. Shell estático (HTML/CSS/JS/SVG) -> Stale-While-Revalidate / Cache-First com fallback /
+  // 3. Shell estático (HTML/CSS/JS/SVG) -> Network-First com fallback para cache offline
+  // Evita descasamento entre index.html novo e JS/CSS antigos após deploys.
   event.respondWith(
     caches.open(CACHE_STATIC).then(async (cache) => {
-      const cached = await cache.match(req);
-      const networkPromise = fetch(req)
-        .then((fresh) => {
-          if (fresh.ok) cache.put(req, fresh.clone());
-          return fresh;
-        })
-        .catch(() => null);
-
-      if (cached) {
-        return cached;
+      try {
+        const fresh = await fetch(req, { cache: "no-cache" });
+        if (fresh.ok) cache.put(req, fresh.clone());
+        return fresh;
+      } catch {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        if (req.mode === "navigate") {
+          const rootCached = await cache.match("/");
+          if (rootCached) return rootCached;
+        }
+        return new Response("Offline", { status: 503 });
       }
-      const fresh = await networkPromise;
-      if (fresh) return fresh;
-      if (req.mode === "navigate") {
-        const rootCached = await cache.match("/");
-        if (rootCached) return rootCached;
-      }
-      return new Response("Offline", { status: 503 });
     })
   );
 });
