@@ -106,7 +106,7 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
     <div class="sidebar-section">
       <h3>📥 Fila de Conciliação</h3>
       <p class="status-caption">Total na fila: <strong>${impState.stagingRows.length}</strong></p>
-      <p class="status-caption">Marcados p/ importar: <strong class="val-pos">${selectedCount}</strong></p>
+      <p class="status-caption">Marcados p/ importar: <strong id="imp-selected-count" class="val-pos">${selectedCount}</strong></p>
       <p class="status-caption">Duplicidades detectadas: <strong class="val-neg">${dupCount}</strong></p>
     </div>
     <div class="sidebar-section">
@@ -196,7 +196,7 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
       <div class="section-header-row">
         <div>
           <h3>📋 Área de Revisão, Conciliação e Aprovação (Human-in-the-Loop)</h3>
-          <p class="status-caption">Clique em qualquer célula para editar valores, categorias ou contas antes de gravar.</p>
+          <p class="status-caption">No desktop, clique em qualquer célula para editar; no celular, marque <strong>Importar</strong> ou toque em <strong>✏️ Editar</strong> no card.</p>
         </div>
         <div class="btn-row btn-row-auto">
           <button id="imp-add-manual" type="button" class="btn">➕ Novo Lançamento</button>
@@ -455,6 +455,21 @@ export async function renderImportarGastosView({ root, sidebar, showToast, subta
         paginationSize: 20,
         cellEdited: () => {
           if (stagingGrid) impState.stagingRows = stagingGrid.getData();
+          const selEl = sidebar.querySelector("#imp-selected-count");
+          if (selEl) {
+            selEl.textContent = String(impState.stagingRows.filter((r) => r.Importar === true).length);
+          }
+        },
+        mobileCard: {
+          editable: true,
+          toggleField: "Importar",
+          titleField: "Descricao",
+          subtitleField: "Data",
+          badgeField: "Status",
+          highlightField: "Valor",
+          highlightClass: (row) => (row.Tipo === "Receita" ? "val-pos" : "val-neg"),
+          modalTitle: "✏️ Revisar Lançamento",
+          paginationSize: 12,
         },
       }
     );

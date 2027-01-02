@@ -354,7 +354,14 @@ export async function renderFundamentalistaView({ root, sidebar, showToast, upda
         { title: "Data de Recebimento", field: "Recebido em", width: 180 },
         { title: "Valor Pago", field: "Valor", hozAlign: "right", formatter: (c) => formatBRL(c.getValue()) },
       ],
-      asset.proventos_history || []
+      asset.proventos_history || [],
+      {
+        mobileCard: {
+          titleField: "Recebido em",
+          highlightField: "Valor",
+          highlightClass: () => "val-pos",
+        },
+      }
     );
     return;
   }
@@ -414,16 +421,19 @@ export async function renderFundamentalistaView({ root, sidebar, showToast, upda
       const bodyRows = present
         .map((m) => {
           const cells = (metrics[m.key] || [])
-            .map((v) => `<td class="num-col">${escapeHtml(fmtRatioValue(v, m.key, asset.moeda))}</td>`)
+            .map(
+              (v, idx) =>
+                `<td class="num-col" data-label="${escapeHtml(periods[idx] || "")}">${escapeHtml(fmtRatioValue(v, m.key, asset.moeda))}</td>`
+            )
             .join("");
-          return `<tr><td><strong>${escapeHtml(m.key)}</strong></td>${cells}</tr>`;
+          return `<tr><td class="cell-card-title"><strong>${escapeHtml(m.key)}</strong></td>${cells}</tr>`;
         })
         .join("");
       return `
         <div class="card">
           <h3>${g.title}</h3>
-          <div class="data-table-wrap" style="margin-bottom: 14px;">
-            <table class="mural-table">
+          <div class="data-table-wrap has-cards" style="margin-bottom: 14px;">
+            <table class="mural-table responsive-cards">
               <thead><tr><th>Indicador</th>${headerCols}</tr></thead>
               <tbody>${bodyRows}</tbody>
             </table>
@@ -506,6 +516,12 @@ export async function renderFundamentalistaView({ root, sidebar, showToast, upda
         formatter: (cell) => fmtCurrency(cell.getValue(), asset.moeda),
       })),
     ];
-    renderDataGrid(subRoot.querySelector("#fund-stmt-grid"), cols, stmt.rows || [], { paginationSize: 30 });
+    renderDataGrid(subRoot.querySelector("#fund-stmt-grid"), cols, stmt.rows || [], {
+      paginationSize: 30,
+      mobileCard: {
+        titleField: "conta",
+        paginationSize: 12,
+      },
+    });
   }
 }

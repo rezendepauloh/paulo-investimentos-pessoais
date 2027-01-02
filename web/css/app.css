@@ -1672,6 +1672,49 @@ textarea:focus {
   }
 }
 
+/* Regras base (desktop) para utilitários de cards mobile e modal de edição */
+.mural-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.mural-table-card > .data-table-wrap {
+  border: none;
+}
+
+.mobile-sort-bar {
+  display: none;
+}
+
+.grid-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.grid-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.grid-edit-fields .form-group {
+  margin-bottom: 0;
+}
+
+.grid-edit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-border);
+}
+
+.grid-edit-footer .grid-edit-delete-btn {
+  margin-right: auto;
+}
+
 @media (max-width: 640px) {
   .topbar {
     padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));
@@ -2017,6 +2060,427 @@ textarea:focus {
   .auth-card {
     padding: 22px 18px;
   }
+
+  /* ==========================================================================
+     TABELAS HTML → CARDS MOBILE (padrão verifica-nomes-diarios-oficiais)
+     ========================================================================== */
+
+  .mural-table-card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .mobile-sort-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+  }
+
+  .mobile-sort-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .mobile-sort-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 38px !important;
+    padding: 6px 10px !important;
+    font-size: 14px !important;
+  }
+
+  .mobile-sort-dir {
+    width: 40px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .data-table-wrap.has-cards {
+    overflow: visible;
+    max-height: none;
+    border: none;
+    background: transparent;
+  }
+
+  .responsive-cards,
+  .responsive-cards tbody,
+  .responsive-cards tfoot,
+  .responsive-cards tr,
+  .responsive-cards td {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-cards thead {
+    display: none;
+  }
+
+  .responsive-cards tbody tr {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+
+  .responsive-cards tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .responsive-cards tbody tr:hover td {
+    background: transparent;
+  }
+
+  .responsive-cards tbody tr.is-opening {
+    border-style: dashed;
+    border-color: rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.05);
+  }
+
+  .responsive-cards tfoot {
+    margin-top: 10px;
+  }
+
+  .responsive-cards tfoot tr {
+    background: rgba(0, 230, 118, 0.06);
+    border: 1px solid rgba(0, 230, 118, 0.28);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+
+  .responsive-cards tfoot td {
+    border-top: none;
+    background: transparent;
+    padding: 4px 0;
+  }
+
+  .responsive-cards td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: right;
+    word-break: break-word;
+    white-space: normal;
+  }
+
+  .responsive-cards td:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .responsive-cards td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 44%;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding-top: 2px;
+  }
+
+  .responsive-cards td.cell-card-title {
+    display: block;
+    text-align: left;
+    padding-top: 0;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .responsive-cards td.cell-card-title::before,
+  .responsive-cards td.cell-empty::before {
+    display: none;
+  }
+
+  .responsive-cards td.cell-card-title .item-cell {
+    white-space: normal;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .responsive-cards td.cell-card-title .date-tag {
+    flex-shrink: 0;
+  }
+
+  .responsive-cards td.cell-card-title .previsto-tag {
+    margin-left: 0;
+  }
+
+  .responsive-cards td.cell-empty {
+    display: block;
+    text-align: center;
+    border-bottom: none;
+    padding: 18px 8px;
+  }
+
+  .responsive-cards td.num-col {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Dentro de modais/cards, manter contraste sutil entre card e superfície */
+  .app-dialog .responsive-cards tbody tr,
+  .card > .data-table-wrap.has-cards .responsive-cards tbody tr {
+    background: var(--bg-dark);
+  }
+
+  /* ==========================================================================
+     GRIDS TABULATOR → CARDS MOBILE (com suporte a Modal de Edição)
+     ========================================================================== */
+
+  .mobile-grid-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mobile-grid-empty {
+    text-align: center;
+    padding: 20px 12px;
+    border: 1px dashed var(--card-border);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  .mobile-grid-card {
+    background: var(--bg-dark);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .mobile-grid-card.is-selected {
+    border-color: rgba(0, 230, 118, 0.55);
+    background: rgba(0, 230, 118, 0.05);
+  }
+
+  .mobile-grid-card.is-unchecked {
+    opacity: 0.7;
+  }
+
+  .mobile-grid-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .mobile-grid-card-title-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .mobile-grid-card-title-block {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .mobile-grid-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .mobile-grid-card-subtitle {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .mobile-grid-card-highlight {
+    flex-shrink: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .mobile-card-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .mobile-card-check input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .mobile-grid-card-fields {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-grid-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 13px;
+  }
+
+  .mobile-grid-field:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .mobile-grid-field-label {
+    flex-shrink: 0;
+    max-width: 46%;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-top: 1px;
+  }
+
+  .mobile-grid-field-value {
+    color: var(--text-secondary);
+    text-align: right;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-grid-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .mobile-grid-card-actions .btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  .mobile-grid-card-actions .mobile-card-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    min-height: 40px;
+  }
+
+  .mobile-grid-card-actions .mobile-card-toggle-label input[type='checkbox'] {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+  }
+
+  .mobile-grid-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 2px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .mobile-grid-toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .mobile-grid-toolbar input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+  }
+
+  .mobile-grid-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .mobile-grid-pagination .btn {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+
+  .mobile-grid-page-info {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .grid-edit-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-edit-footer {
+    flex-direction: column-reverse;
+  }
+
+  .grid-edit-footer .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .grid-edit-footer .grid-edit-delete-btn {
+    margin-right: 0;
+  }
 }
 
 @media (max-width: 399px) {
@@ -2034,4 +2498,5 @@ textarea:focus {
     font-size: 9.5px;
   }
 }
+
 

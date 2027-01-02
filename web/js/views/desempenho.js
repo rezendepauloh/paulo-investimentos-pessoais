@@ -133,8 +133,8 @@ function renderDesempenhoContent(root, data) {
     .map(
       (s) => `
       <tr>
-        <td><strong>${escapeHtml(s.label)}</strong></td>
-        <td class="num-col ${s.return_pct >= 0 ? "val-pos" : "val-neg"}">${escapeHtml(formatPercent(s.return_pct, true))}</td>
+        <td class="cell-card-title"><strong>${escapeHtml(s.label)}</strong></td>
+        <td class="num-col ${s.return_pct >= 0 ? "val-pos" : "val-neg"}" data-label="Rentabilidade no Período">${escapeHtml(formatPercent(s.return_pct, true))}</td>
       </tr>
     `
     )
@@ -180,8 +180,8 @@ function renderDesempenhoContent(root, data) {
 
     <div class="card">
       <h3>📋 Resumo Acumulado no Período Selecionado</h3>
-      <div class="data-table-wrap">
-        <table class="mural-table">
+      <div class="data-table-wrap has-cards">
+        <table class="mural-table responsive-cards">
           <thead>
             <tr>
               <th>Benchmark / Portfólio</th>

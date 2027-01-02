@@ -1,6 +1,6 @@
 [project]
 name = "paulo-investimentos-pessoais"
-version = "2.3.0"
+version = "2.4.0"
 description = "Plataforma analítica financeira em Python com FastAPI, VanillaJS e PWA 100% Offline para gestão patrimonial, acompanhamento de carteira e controle orçamentário."
 readme = "README.md"
 requires-python = ">=3.12"

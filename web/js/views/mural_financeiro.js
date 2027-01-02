@@ -132,11 +132,11 @@ async function openAnnualDossierModal(anoInicial = null) {
           const poup = rec > 0 ? ((rec - desp) / rec) * 100 : 0;
           return `
             <tr>
-              <td><strong>${escapeHtml(m.mes_nome || m.mes_ano)}</strong></td>
-              <td class="num-col val-pos">${escapeHtml(fmtMoney(rec))}</td>
-              <td class="num-col val-neg">${escapeHtml(fmtMoney(desp))}</td>
-              <td class="num-col ${res >= 0 ? "val-pos" : "val-neg"}">${escapeHtml(fmtSigned(res))}</td>
-              <td class="num-col">${muralState.privacy ? "•••%" : escapeHtml(formatPercent(poup))}</td>
+              <td class="cell-card-title"><strong>${escapeHtml(m.mes_nome || m.mes_ano)}</strong></td>
+              <td class="num-col val-pos" data-label="Entradas">${escapeHtml(fmtMoney(rec))}</td>
+              <td class="num-col val-neg" data-label="Saídas">${escapeHtml(fmtMoney(desp))}</td>
+              <td class="num-col ${res >= 0 ? "val-pos" : "val-neg"}" data-label="Resultado">${escapeHtml(fmtSigned(res))}</td>
+              <td class="num-col" data-label="Poupança">${muralState.privacy ? "•••%" : escapeHtml(formatPercent(poup))}</td>
             </tr>
           `;
         })
@@ -163,8 +163,8 @@ async function openAnnualDossierModal(anoInicial = null) {
             positive: saldoAnual >= 0,
           })}
         </div>
-        <div class="data-table-wrap">
-          <table class="mural-table">
+        <div class="data-table-wrap has-cards">
+          <table class="mural-table responsive-cards">
             <thead>
               <tr>
                 <th>Mês</th>
@@ -407,11 +407,11 @@ export async function renderMuralFinanceiroView({ root, sidebar, showToast, upda
 
   const openingRow =
     Math.abs(Number(s.saldo_inicial || 0)) > 1e-9
-      ? `<tr>
-          <td><div class="item-cell"><span class="type-dot dot-neutral"></span><span class="date-tag">Início</span><span class="muted">Saldo Inicial / Caixa Anterior</span></div></td>
-          <td class="num-col muted">—</td>
-          <td><span class="cat-badge">Abertura</span></td>
-          <td class="num-col ${s.saldo_inicial >= 0 ? "val-pos" : "val-neg"}">${escapeHtml(fmtSigned(s.saldo_inicial))}</td>
+      ? `<tr class="is-opening">
+          <td class="cell-card-title"><div class="item-cell"><span class="type-dot dot-neutral"></span><span class="date-tag">Início</span><span class="muted">Saldo Inicial / Caixa Anterior</span></div></td>
+          <td class="num-col muted" data-label="Valor">—</td>
+          <td data-label="Categoria"><span class="cat-badge">Abertura</span></td>
+          <td class="num-col ${s.saldo_inicial >= 0 ? "val-pos" : "val-neg"}" data-label="Saldo Acumulado">${escapeHtml(fmtSigned(s.saldo_inicial))}</td>
          </tr>`
       : "";
 
@@ -423,7 +423,7 @@ export async function renderMuralFinanceiroView({ root, sidebar, showToast, upda
       const prevBadge = r.realizado === false ? `<span class="previsto-tag">Previsto</span>` : "";
       return `
         <tr>
-          <td>
+          <td class="cell-card-title">
             <div class="item-cell">
               <span class="type-dot ${isRec ? "dot-pos" : "dot-neg"}"></span>
               <span class="date-tag">${escapeHtml(r.data_fmt || "")}</span>
@@ -431,9 +431,9 @@ export async function renderMuralFinanceiroView({ root, sidebar, showToast, upda
               ${prevBadge}
             </div>
           </td>
-          <td class="num-col ${val >= 0 ? "val-pos" : "val-neg"}">${escapeHtml(fmtSigned(val, isRec))}</td>
-          <td><span class="cat-badge">${escapeHtml(r.categoria || "Outros")}</span></td>
-          <td class="num-col ${saldo >= 0 ? "val-pos" : "val-neg"}">${escapeHtml(fmtSigned(saldo))}</td>
+          <td class="num-col ${val >= 0 ? "val-pos" : "val-neg"}" data-label="Valor">${escapeHtml(fmtSigned(val, isRec))}</td>
+          <td data-label="Categoria"><span class="cat-badge">${escapeHtml(r.categoria || "Outros")}</span></td>
+          <td class="num-col ${saldo >= 0 ? "val-pos" : "val-neg"}" data-label="Saldo Acumulado">${escapeHtml(fmtSigned(saldo))}</td>
         </tr>
       `;
     })
@@ -469,9 +469,26 @@ export async function renderMuralFinanceiroView({ root, sidebar, showToast, upda
 
     ${buildGoalHtml(s)}
 
-    <div class="card" style="padding: 0; overflow: hidden;">
-      <div class="data-table-wrap" style="border: none;">
-        <table class="mural-table">
+    <div class="mobile-sort-bar" aria-label="Ordenar lançamentos">
+      <span class="mobile-sort-label">Ordenar:</span>
+      <select id="mural-mobile-sort" class="mobile-sort-select" aria-label="Campo de ordenação">
+        <option value="data_iso" ${muralState.sortCol === "data_iso" ? "selected" : ""}>Data</option>
+        <option value="valor_assinado" ${muralState.sortCol === "valor_assinado" ? "selected" : ""}>Valor</option>
+        <option value="categoria" ${muralState.sortCol === "categoria" ? "selected" : ""}>Categoria</option>
+        <option value="saldo" ${muralState.sortCol === "saldo" ? "selected" : ""}>Saldo Acumulado</option>
+      </select>
+      <button
+        id="mural-mobile-sort-dir"
+        type="button"
+        class="icon-btn mobile-sort-dir"
+        aria-label="Inverter direção da ordenação"
+        title="${muralState.sortAsc ? "Crescente (clique para inverter)" : "Decrescente (clique para inverter)"}"
+      >${muralState.sortAsc ? "↑" : "↓"}</button>
+    </div>
+
+    <div class="card mural-table-card">
+      <div class="data-table-wrap has-cards">
+        <table class="mural-table responsive-cards">
           <thead>
             <tr>
               <th data-sort="data_iso">Lançamento / Data ${muralState.sortCol === "data_iso" ? (muralState.sortAsc ? "▲" : "▼") : ""}</th>
@@ -482,14 +499,14 @@ export async function renderMuralFinanceiroView({ root, sidebar, showToast, upda
           </thead>
           <tbody>
             ${openingRow}
-            ${rowsHtml || `<tr><td colspan="4" class="muted" style="text-align:center; padding: 24px;">Nenhum lançamento encontrado para os filtros aplicados.</td></tr>`}
+            ${rowsHtml || `<tr><td colspan="4" class="muted cell-empty">Nenhum lançamento encontrado para os filtros aplicados.</td></tr>`}
           </tbody>
           <tfoot>
             <tr>
-              <td>Fechamento — ${escapeHtml(data.selected_month_label)} <span class="muted">(${s.qtd_total || 0} lançamentos: ${s.qtd_receitas || 0} entrada(s), ${s.qtd_despesas || 0} saída(s))</span></td>
-              <td class="num-col muted">—</td>
-              <td class="muted">Saldo Final</td>
-              <td class="num-col ${(s.saldo_final || 0) >= 0 ? "val-pos" : "val-neg"}" style="font-size: 15px;">${escapeHtml(fmtSigned(s.saldo_final || 0))}</td>
+              <td class="cell-card-title">Fechamento — ${escapeHtml(data.selected_month_label)} <span class="muted">(${s.qtd_total || 0} lançamentos: ${s.qtd_receitas || 0} entrada(s), ${s.qtd_despesas || 0} saída(s))</span></td>
+              <td class="num-col muted" data-label="Lançamentos">${s.qtd_total || 0}</td>
+              <td class="muted" data-label="Resumo">Saldo Final</td>
+              <td class="num-col ${(s.saldo_final || 0) >= 0 ? "val-pos" : "val-neg"}" data-label="Saldo Final" style="font-size: 15px;">${escapeHtml(fmtSigned(s.saldo_final || 0))}</td>
             </tr>
           </tfoot>
         </table>
@@ -508,5 +525,15 @@ export async function renderMuralFinanceiroView({ root, sidebar, showToast, upda
       }
       reload();
     });
+  });
+
+  root.querySelector("#mural-mobile-sort")?.addEventListener("change", (e) => {
+    muralState.sortCol = e.target.value;
+    reload();
+  });
+
+  root.querySelector("#mural-mobile-sort-dir")?.addEventListener("click", () => {
+    muralState.sortAsc = !muralState.sortAsc;
+    reload();
   });
 }
