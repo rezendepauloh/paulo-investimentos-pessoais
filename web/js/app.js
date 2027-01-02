@@ -104,11 +104,14 @@ const els = {
   appShell: document.getElementById("app-shell"),
   pageTitle: document.getElementById("page-title"),
   pageSubtitle: document.getElementById("page-subtitle"),
+  titleRow: document.querySelector(".title-row"),
   appVersion: document.getElementById("app-version"),
   dataModeBadge: document.getElementById("data-mode-badge"),
   netStatus: document.getElementById("net-status"),
+  clock: document.getElementById("clock"),
   offlineBanner: document.getElementById("offline-banner"),
   topbar: document.querySelector(".topbar"),
+  topbarRight: document.querySelector(".topbar-right"),
   menuDropdownWrap: document.querySelector(".menu-dropdown-wrap"),
   menuBtn: document.getElementById("menu-dropdown-btn"),
   menuPanel: document.getElementById("menu-dropdown-panel"),
@@ -212,10 +215,37 @@ function openMenu(focusFirst = false) {
   }
 }
 
+function updateClock() {
+  if (!els.clock) return;
+  els.clock.textContent = new Date().toLocaleTimeString("pt-BR", {
+    timeZone: "America/Campo_Grande",
+    hour12: false,
+  });
+}
+
+function syncClockHost() {
+  if (!els.clock) return;
+  if (isPhoneViewport()) {
+    if (els.titleRow && els.appVersion) {
+      const targetAfter = els.appVersion.nextSibling;
+      if (els.clock.parentElement !== els.titleRow || els.clock !== targetAfter) {
+        els.titleRow.insertBefore(els.clock, targetAfter);
+      }
+    }
+  } else if (els.topbarRight && els.netStatus) {
+    const targetAfter = els.netStatus.nextSibling;
+    if (els.clock.parentElement !== els.topbarRight || els.clock !== targetAfter) {
+      els.topbarRight.insertBefore(els.clock, targetAfter);
+    }
+  }
+}
+
 function setupMenuPopover() {
   syncMenuPanelHost();
+  syncClockHost();
   window.matchMedia("(max-width: 640px)").addEventListener("change", () => {
     syncMenuPanelHost();
+    syncClockHost();
     if (!isPhoneViewport()) {
       els.menuBackdrop?.classList.add("hidden");
     }
@@ -657,4 +687,6 @@ async function bootstrap() {
   }
 }
 
+updateClock();
+setInterval(updateClock, 1000);
 bootstrap();
